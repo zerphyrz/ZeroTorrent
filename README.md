@@ -10,6 +10,15 @@ ZeroTor is a fork of [LibreTorrent](https://github.com/proninyaroslav/libretorre
 contributors. The torrent client is theirs. ZeroTor adds an HTTP downloader, a new look, and a way to
 use it from Aniyomi. It isn't affiliated with LibreTorrent, Aniyomi or 1DM.
 
+<div align="center">
+
+[<img src="art/screenshots/zerotor_phone.png" width=200>](art/screenshots/zerotor_phone.png)
+[<img src="art/screenshots/zerotor_tablet.png" width=560>](art/screenshots/zerotor_tablet.png)
+
+</div>
+
+The rings are live: each one shows which parts of a running download have arrived.
+
 ## Downloader
 
 * **Up to 128 connections per file** (64 by default). It starts with 32 and adds more only while that helps.

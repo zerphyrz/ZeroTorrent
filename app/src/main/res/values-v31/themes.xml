@@ -18,4 +18,10 @@
     <style name="AppTheme" parent="DynamicColorsBaseTheme"/>
     <style name="AppTheme.NoDynamicColors" parent="BaseTheme"/>
     <style name="AppTheme.NoDynamicColors.Black"/>
+    <!-- Shown before the app has read its settings. Black, because that is the default look -->
+    <style name="LaunchTheme" parent="AppTheme">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowSplashScreenBackground">@android:color/black</item>
+    </style>
 </resources>
