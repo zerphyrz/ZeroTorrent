@@ -17,7 +17,9 @@ import java.io.IOException;
 public class FetchException extends IOException {
     public enum Reason {
         HTTP_STATUS, LIVE_STREAM, SEPARATE_AUDIO, PROTECTED_STREAM, UNSUPPORTED_STREAM,
-        BAD_PLAYLIST, NO_PROGRESS, FILE_CHANGED, STORAGE
+        BAD_PLAYLIST, NO_PROGRESS, FILE_CHANGED, STORAGE,
+        /** yt-dlp gave up; the message says why. */
+        EXTRACTOR
     }
 
     public final Reason reason;

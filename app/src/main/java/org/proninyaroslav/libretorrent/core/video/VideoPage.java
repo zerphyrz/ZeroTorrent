@@ -1,0 +1,101 @@
+/*
+ * Copyright (C) 2026 ZeroTor contributors
+ *
+ * This file is part of ZeroTor, a fork of LibreTorrent.
+ *
+ * ZeroTor is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ */
+
+package org.proninyaroslav.libretorrent.core.video;
+
+import android.content.Context;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import okhttp3.HttpUrl;
+
+/** Asks yt-dlp what there is on a page. */
+public class VideoPage {
+    private static final int MAX_ENTRIES = 500;
+
+    private final Context context;
+    private final String url;
+    private final String userAgent;
+    private final File workDir;
+    private final String process = UUID.randomUUID().toString();
+    private volatile boolean cancelled;
+
+    public VideoPage(@NonNull Context context, @NonNull String url, @Nullable String userAgent,
+                     @NonNull File workDir) {
+        this.context = context.getApplicationContext();
+        this.url = url;
+        this.userAgent = userAgent;
+        this.workDir = workDir;
+    }
+
+    /** @param cookies as in the Cookie header, or null for none */
+    public void cookies(@Nullable String cookies) throws IOException {
+        var file = new File(workDir, VideoTask.COOKIES_FILE);
+        var parsed = HttpUrl.parse(url);
+        if (cookies == null || parsed == null) {
+            file.delete();
+            return;
+        }
+        VideoTask.write(file, cookieFile(parsed, cookies));
+    }
+
+    /** The browser only tells names and values, so they are taken to be valid for the whole site. */
+    static String cookieFile(HttpUrl url, String cookies) {
+        var site = url.topPrivateDomain();
+        boolean subdomains = site != null;
+        var domain = subdomains ? "." + site : url.host();
+        var text = new StringBuilder("# Netscape HTTP Cookie File\n");
+        for (var cookie : cookies.split(";\\s*")) {
+            int eq = cookie.indexOf('=');
+            if (eq > 0) {
+                text.append(domain).append('\t').append(subdomains ? "TRUE" : "FALSE").append("\t/\t")
+                        .append(url.isHttps() ? "TRUE" : "FALSE").append("\t0\t")
+                        .append(cookie, 0, eq).append('\t').append(cookie.substring(eq + 1)).append('\n');
+            }
+        }
+        return text.toString();
+    }
+
+    /** @return JSON for {@link VideoInfo#parse} */
+    public String load() throws IOException, InterruptedException {
+        YtDlp.prepare(context);
+        if (cancelled) {
+            throw new InterruptedException();
+        }
+        var args = new ArrayList<>(List.of("--dump-single-json", "--flat-playlist", "--no-playlist",
+                "--no-warnings", "--ignore-no-formats-error", "--socket-timeout", "20",
+                "--playlist-end", Integer.toString(MAX_ENTRIES)));
+        var cookies = new File(workDir, VideoTask.COOKIES_FILE);
+        if (cookies.isFile()) {
+            args.add("--cookies");
+            args.add(cookies.getPath());
+        }
+        if (userAgent != null) {
+            args.add("--user-agent");
+            args.add(userAgent);
+        }
+        args.add("--");
+        args.add(url);
+        return YtDlp.run(args, process, null);
+    }
+
+    public void cancel() {
+        cancelled = true;
+        YtDlp.stop(process);
+    }
+}

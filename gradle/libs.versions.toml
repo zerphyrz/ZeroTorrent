@@ -25,6 +25,8 @@ lifecycle = "2.11.0"
 material = "1.13.0"
 moshi = "1.15.2"
 okhttp = "4.12.0"
+webkit = "1.14.0"
+youtubedl = "0.18.1"
 navigation = "2.9.8"
 navigationSafeargs = "2.9.8"
 paging = "3.5.0"
@@ -73,6 +75,9 @@ moshi-adapters = { group = "com.squareup.moshi", name = "moshi-adapters", versio
 navigation-fragment = { group = "androidx.navigation", name = "navigation-fragment", version.ref = "navigation" }
 navigation-ui = { group = "androidx.navigation", name = "navigation-ui", version.ref = "navigation" }
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
+webkit = { group = "androidx.webkit", name = "webkit", version.ref = "webkit" }
+youtubedl = { group = "io.github.junkfood02.youtubedl-android", name = "library", version.ref = "youtubedl" }
+youtubedl-ffmpeg = { group = "io.github.junkfood02.youtubedl-android", name = "ffmpeg", version.ref = "youtubedl" }
 okhttp-dnsoverhttps = { group = "com.squareup.okhttp3", name = "okhttp-dnsoverhttps", version.ref = "okhttp" }
 okhttp-mockwebserver = { group = "com.squareup.okhttp3", name = "mockwebserver", version.ref = "okhttp" }
 okhttp-tls = { group = "com.squareup.okhttp3", name = "okhttp-tls", version.ref = "okhttp" }

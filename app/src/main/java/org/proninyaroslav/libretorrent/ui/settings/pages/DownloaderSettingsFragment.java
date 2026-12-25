@@ -13,6 +13,8 @@ package org.proninyaroslav.libretorrent.ui.settings.pages;
 
 import android.content.Context;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 
 import androidx.annotation.NonNull;
@@ -25,10 +27,13 @@ import org.proninyaroslav.libretorrent.MainActivity;
 import org.proninyaroslav.libretorrent.R;
 import org.proninyaroslav.libretorrent.core.download.HttpDownloadPrefs;
 import org.proninyaroslav.libretorrent.core.utils.Utils;
+import org.proninyaroslav.libretorrent.core.video.YtDlp;
 import org.proninyaroslav.libretorrent.ui.NavBarFragmentDirections;
 import org.proninyaroslav.libretorrent.ui.filemanager.FileManagerConfig;
 import org.proninyaroslav.libretorrent.ui.filemanager.FileManagerFragment;
 import org.proninyaroslav.libretorrent.ui.settings.CustomPreferenceFragment;
+
+import java.io.IOException;
 
 public class DownloaderSettingsFragment extends CustomPreferenceFragment {
     private static final String KEY_CHOOSE_FOLDER_REQUEST =
@@ -61,6 +66,35 @@ public class DownloaderSettingsFragment extends CustomPreferenceFragment {
                 return true;
             });
         }
+        Preference update = findPreference(getString(R.string.pref_key_video_update));
+        if (update != null) {
+            var version = YtDlp.version(requireContext());
+            update.setSummary(version == null ? getString(R.string.pref_video_version_included)
+                    : getString(R.string.pref_video_version, version));
+            update.setOnPreferenceClickListener(p -> {
+                updateYtDlp(p);
+                return true;
+            });
+        }
+    }
+
+    private void updateYtDlp(Preference preference) {
+        var app = requireContext().getApplicationContext();
+        preference.setEnabled(false);
+        preference.setSummary(R.string.pref_video_updating);
+        new Thread(() -> {
+            String text;
+            try {
+                text = app.getString(YtDlp.update(app) ? R.string.pref_video_updated : R.string.pref_video_up_to_date);
+            } catch (IOException e) {
+                text = app.getString(R.string.pref_video_update_failed, e.getMessage());
+            }
+            var result = text;
+            new Handler(Looper.getMainLooper()).post(() -> {
+                preference.setEnabled(true);
+                preference.setSummary(result);
+            });
+        }).start();
     }
 
     @Override

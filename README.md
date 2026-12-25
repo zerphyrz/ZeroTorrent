@@ -7,8 +7,8 @@
 </div>
 
 ZeroTor is a fork of [LibreTorrent](https://github.com/proninyaroslav/libretorrent) by Yaroslav Pronin and its
-contributors. The torrent client is theirs. ZeroTor adds an HTTP downloader, a new look, and a way to
-use it from Aniyomi. It isn't affiliated with LibreTorrent, Aniyomi or 1DM.
+contributors. The torrent client is theirs. ZeroTor adds an HTTP downloader, video downloads with yt-dlp,
+a browser with an ad blocker, a new look, and a way to use it from Aniyomi. It isn't affiliated with LibreTorrent, Aniyomi or 1DM.
 
 <div align="center">
 
@@ -33,6 +33,29 @@ The rings are live: each one shows which parts of a running download have arrive
 * **HLS (`.m3u8`)**, including AES-128, saved as one file. Not supported: DASH, live streams, DRM, and
   streams that keep the audio in a separate playlist.
 * Pause and resume, also after a restart. Wi-Fi only mode is respected.
+
+## Videos from sites
+
+Share a link from YouTube or another site to ZeroTor, or paste it, and choose what to save. It works with the
+[sites that yt-dlp supports](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md), except for
+videos with DRM.
+
+* Video in any quality on offer, or audio as it is, MP3, M4A or Opus.
+* Playlists, subtitles, cover and title, and cutting out sponsor segments (SponsorBlock).
+* Uses your sign-in from the browser if you allow it.
+* yt-dlp finds the streams, and ZeroTor's own engine downloads them where it can. yt-dlp downloads the rest.
+* yt-dlp updates itself from its GitHub releases, because sites change often. You can turn that off.
+
+The ISP shield covers what ZeroTor's engine downloads, but not yt-dlp or the browser.
+
+## Browser
+
+A small browser with tabs, bookmarks and history. *Download* lists the streams a page has loaded and passes the
+page to yt-dlp. Files, magnet links and long-pressed links go to the downloader.
+
+It blocks ads with [EasyList](https://easylist.to), hides the gaps they leave, and stops pop-ups. The list
+is updated every few days. You can turn blocking off for one site or for all of them. Filters that need more than a
+style sheet, such as `#?#`, aren't supported, so some ads get through.
 
 ## Using it with Aniyomi
 
@@ -68,6 +91,9 @@ another application ID, so Aniyomi doesn't list them.
 * [LibreTorrent](https://github.com/proninyaroslav/libretorrent), [contributors](CONTRIBUTING.md) and
   [translators](https://hosted.weblate.org/engage/libretorrent/). To support its development, see the
   donation links there.
+* [yt-dlp](https://github.com/yt-dlp/yt-dlp), [youtubedl-android](https://github.com/yausername/youtubedl-android)
+  and [FFmpeg](https://ffmpeg.org). The idea comes from [YTDLnis](https://github.com/deniscerri/ytdlnis); none of its code is used.
+* [EasyList](https://easylist.to) by its authors, under GPLv3 or CC BY-SA 3.0
 * [libtorrent4j](https://github.com/aldenml/libtorrent4j), [OkHttp](https://square.github.io/okhttp/)
 
 ## 🔒 Privacy Policy

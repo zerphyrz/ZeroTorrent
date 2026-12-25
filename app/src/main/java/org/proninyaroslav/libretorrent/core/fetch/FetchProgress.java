@@ -13,6 +13,15 @@ package org.proninyaroslav.libretorrent.core.fetch;
 
 /** An immutable snapshot of a running download. */
 public class FetchProgress {
+    public enum Phase {
+        /** Finding out what to download. */
+        PREPARING,
+        TRANSFER,
+        /** Everything has arrived, and the file is being put together. */
+        FINISHING
+    }
+
+    public final Phase phase;
     public final String fileName;
     public final long done;
     /** -1 if unknown. */
@@ -27,6 +36,12 @@ public class FetchProgress {
 
     public FetchProgress(String fileName, long done, long total, boolean estimated,
                          double speed, int connections, boolean shielded, float[] spans) {
+        this(Phase.TRANSFER, fileName, done, total, estimated, speed, connections, shielded, spans);
+    }
+
+    public FetchProgress(Phase phase, String fileName, long done, long total, boolean estimated,
+                         double speed, int connections, boolean shielded, float[] spans) {
+        this.phase = phase;
         this.fileName = fileName;
         this.done = done;
         this.total = total;

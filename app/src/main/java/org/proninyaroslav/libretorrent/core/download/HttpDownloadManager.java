@@ -26,12 +26,14 @@ import androidx.lifecycle.MutableLiveData;
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
 
+import org.proninyaroslav.libretorrent.core.fetch.DownloadTask;
 import org.proninyaroslav.libretorrent.core.fetch.FetchConfig;
 import org.proninyaroslav.libretorrent.core.fetch.FetchException;
 import org.proninyaroslav.libretorrent.core.fetch.FetchRequest;
 import org.proninyaroslav.libretorrent.core.fetch.Fetcher;
 import org.proninyaroslav.libretorrent.core.fetch.HttpStack;
 import org.proninyaroslav.libretorrent.core.utils.Utils;
+import org.proninyaroslav.libretorrent.core.video.VideoTask;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -75,14 +77,15 @@ public class HttpDownloadManager {
 
     private final class Job extends Thread {
         final HttpDownload download;
-        final FetchRequest request;
-        final Fetcher fetcher;
+        final DownloadTask task;
 
         Job(HttpDownload d) {
             super("http-download");
             download = d;
-            request = request(d);
-            fetcher = new Fetcher(stack, config, request);
+            task = d.video == null
+                    ? new Fetcher(stack, config, request(d))
+                    : new VideoTask(context, stack, config, d.video, d.url, d.id, d.fileName,
+                    new File(d.dir), workDir(d.id));
         }
 
         @Override
@@ -91,9 +94,9 @@ public class HttpDownloadManager {
             Exception error = null;
             try {
                 if (download.fromAniyomi) {
-                    AniyomiHandoff.awaitFolder(request.dir);
+                    AniyomiHandoff.awaitFolder(new File(download.dir));
                 }
-                result = fetcher.run();
+                result = task.run();
             } catch (IOException | RuntimeException e) {
                 error = e;
             } catch (InterruptedException e) {
@@ -103,7 +106,7 @@ public class HttpDownloadManager {
         }
 
         void cancel() {
-            fetcher.cancel();
+            task.cancel();
             interrupt();
         }
     }
@@ -214,7 +217,7 @@ public class HttpDownloadManager {
             cancelJob(d);
         } else {
             executor.execute(() -> {
-                Fetcher.discard(request(d));
+                discard(d);
                 if (withFile && d.path != null && new File(d.path).delete()) {
                     MediaScannerConnection.scanFile(context, new String[]{d.path}, null, null);
                 }
@@ -232,7 +235,21 @@ public class HttpDownloadManager {
     }
 
     private FetchRequest request(HttpDownload d) {
-        return new FetchRequest(d.url, d.headers, new File(d.dir), d.fileName, new File(workRoot, d.id));
+        return new FetchRequest(d.url, d.headers, new File(d.dir), d.fileName, workDir(d.id));
+    }
+
+    /** Private files of a download that isn't finished. */
+    @NonNull
+    public File workDir(@NonNull String id) {
+        return new File(workRoot, id);
+    }
+
+    private void discard(HttpDownload d) {
+        if (d.video == null) {
+            Fetcher.discard(request(d));
+        } else {
+            VideoTask.discard(new File(d.dir), workDir(d.id), d.id);
+        }
     }
 
     private void cancelJob(HttpDownload d) {
@@ -244,7 +261,7 @@ public class HttpDownloadManager {
     }
 
     private static void remember(HttpDownload d, Job job) {
-        var p = job.fetcher.progress();
+        var p = job.task.progress();
         if (p != null) {
             d.done = p.done;
             d.total = p.total;
@@ -318,7 +335,7 @@ public class HttpDownloadManager {
                     // Removed in the very moment it finished
                     result.delete();
                 }
-                Fetcher.discard(job.request);
+                discard(d);
             } else if (result != null) {
                 d.state = HttpDownload.State.FINISHED;
                 d.error = null;
@@ -381,7 +398,7 @@ public class HttpDownloadManager {
         var list = new ArrayList<HttpDownloadItem>(items.size());
         for (var d : items.values()) {
             var job = jobs.get(d.id);
-            list.add(0, new HttpDownloadItem(d, job == null ? null : job.fetcher.progress()));
+            list.add(0, new HttpDownloadItem(d, job == null ? null : job.task.progress()));
         }
         return list;
     }

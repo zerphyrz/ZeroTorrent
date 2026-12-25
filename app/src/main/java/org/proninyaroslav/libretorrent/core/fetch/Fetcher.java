@@ -31,7 +31,7 @@ import okhttp3.Response;
  * Downloads one URL. Finds out what is behind it, then hands over to
  * {@link SegmentedTransfer} or {@link HlsTransfer}.
  */
-public class Fetcher {
+public class Fetcher implements DownloadTask {
     public static final String PART_SUFFIX = ".ztpart";
     private static final String STATE_FILE = "state";
     private static final long HEAD_SIZE = 1024 * 1024;
@@ -67,6 +67,7 @@ public class Fetcher {
      *
      * @return the finished file, or null if cancelled
      */
+    @Override
     public File run() throws IOException {
         runner = Thread.currentThread();
         try {
@@ -113,6 +114,7 @@ public class Fetcher {
     }
 
     /** Stops the download and keeps what is needed to resume it. */
+    @Override
     public void cancel() {
         cancelled = true;
         var thread = runner;
@@ -135,6 +137,7 @@ public class Fetcher {
     }
 
     /** @return null until the server has answered */
+    @Override
     public FetchProgress progress() {
         var t = transfer;
         return t == null ? null : t.progress();
@@ -175,7 +178,7 @@ public class Fetcher {
 
     private Transfer prepare() throws IOException {
         var name = state.getProperty("name");
-        if (name != null && request.url.equals(state.getProperty("url"))) {
+        if (name != null && request.identity.equals(state.getProperty("url"))) {
             fileName = FileNames.sanitize(name);
             if (partFile().isFile()) {
                 if (state.containsKey("hls")) {
@@ -235,7 +238,7 @@ public class Fetcher {
                     ? base.substring(0, dot) + " (" + i + ")" + base.substring(dot)
                     : base + " (" + i + ")";
         }
-        state.setProperty("url", request.url);
+        state.setProperty("url", request.identity);
         state.setProperty("name", fileName);
         saveState();
     }

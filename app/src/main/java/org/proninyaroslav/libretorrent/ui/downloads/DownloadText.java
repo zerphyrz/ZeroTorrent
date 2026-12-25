@@ -19,6 +19,7 @@ import org.proninyaroslav.libretorrent.R;
 import org.proninyaroslav.libretorrent.core.download.HttpDownload;
 import org.proninyaroslav.libretorrent.core.download.HttpDownloadItem;
 import org.proninyaroslav.libretorrent.core.fetch.FetchException;
+import org.proninyaroslav.libretorrent.core.fetch.FetchProgress;
 
 import java.util.Locale;
 
@@ -72,6 +73,12 @@ final class DownloadText {
     }
 
     private static String running(Context context, HttpDownloadItem item) {
+        if (item.phase == FetchProgress.Phase.PREPARING) {
+            return context.getString(R.string.video_state_preparing);
+        }
+        if (item.phase == FetchProgress.Phase.FINISHING) {
+            return context.getString(R.string.video_state_finishing);
+        }
         if (item.done == 0) {
             return context.getString(R.string.http_state_connecting);
         }
@@ -104,6 +111,8 @@ final class DownloadText {
             case BAD_PLAYLIST -> context.getString(R.string.http_error_playlist);
             case NO_PROGRESS -> context.getString(R.string.http_error_network);
             case FILE_CHANGED -> context.getString(R.string.http_error_changed);
+            case EXTRACTOR -> android.text.TextUtils.isEmpty(item.errorDetail)
+                    ? context.getString(R.string.video_error) : item.errorDetail;
             case STORAGE -> context.getString(R.string.http_error_storage, item.errorDetail);
         };
     }

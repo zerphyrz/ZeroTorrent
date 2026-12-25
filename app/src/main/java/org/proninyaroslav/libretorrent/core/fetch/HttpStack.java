@@ -28,6 +28,7 @@ import okhttp3.Call;
 import okhttp3.ConnectionPool;
 import okhttp3.Dns;
 import okhttp3.HttpUrl;
+import okhttp3.Interceptor;
 import okhttp3.OkHttpClient;
 import okhttp3.Protocol;
 import okhttp3.Request;
@@ -70,12 +71,29 @@ public class HttpStack {
                 .readTimeout(config.readTimeoutMs, TimeUnit.MILLISECONDS)
                 .retryOnConnectionFailure(true)
                 .dns(new SpreadDns(systemDns))
+                .addNetworkInterceptor(HttpStack::keepSecrets)
                 .build();
         secureDns = secureDnsOverride != null ? secureDnsOverride : new SpreadDns(
                 doh("https://1.1.1.1/dns-query"),
                 doh("https://8.8.8.8/dns-query"),
                 Dns.SYSTEM
         );
+    }
+
+    /** Cookies are for the site they were given to, and not for where it redirects to. */
+    private static Response keepSecrets(Interceptor.Chain chain) throws IOException {
+        var request = chain.request();
+        var from = chain.call().request().url();
+        var to = request.url();
+        if (request.header("Cookie") != null && (!site(from).equals(site(to)) || from.isHttps() && !to.isHttps())) {
+            request = request.newBuilder().removeHeader("Cookie").build();
+        }
+        return chain.proceed(request);
+    }
+
+    private static String site(HttpUrl url) {
+        var domain = url.topPrivateDomain();
+        return domain == null ? url.host() : domain;
     }
 
     private Dns doh(String url) {

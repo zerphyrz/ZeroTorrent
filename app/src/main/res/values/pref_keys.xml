@@ -153,5 +153,11 @@
     <string name="pref_key_http_parallel" translatable="false">pref_key_http_parallel</string>
     <string name="pref_key_http_shield" translatable="false">pref_key_http_shield</string>
     <string name="pref_key_http_folder" translatable="false">pref_key_http_folder</string>
+    <string name="pref_key_video_container" translatable="false">pref_key_video_container</string>
+    <string name="pref_key_video_sub_langs" translatable="false">pref_key_video_sub_langs</string>
+    <string name="pref_key_video_extra_args" translatable="false">pref_key_video_extra_args</string>
+    <string name="pref_key_video_auto_update" translatable="false">pref_key_video_auto_update</string>
+    <string name="pref_key_video_update" translatable="false">pref_key_video_update</string>
+    <string name="pref_key_browser_adblock" translatable="false">pref_key_browser_adblock</string>
     <string name="pref_key_http_aniyomi" translatable="false">pref_key_http_aniyomi</string>
 </resources>

@@ -11,6 +11,8 @@
 
 package org.proninyaroslav.libretorrent.core.download;
 
+import org.proninyaroslav.libretorrent.core.video.VideoOptions;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -42,6 +44,8 @@ public class HttpDownload {
     /** The folder is created by Aniyomi; wait for it instead of creating it. */
     public boolean fromAniyomi;
     public long addedAt = System.currentTimeMillis();
+    /** Set if the link leads to a page, whose video has to be found first. */
+    public VideoOptions video;
     /** Path of the finished file. */
     public String path;
 }

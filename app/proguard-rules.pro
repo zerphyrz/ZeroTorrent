@@ -19,3 +19,8 @@
 -keep class org.libtorrent4j.swig.libtorrent_jni {*;}
 -keep class org.proninyaroslav.libretorrent.** {*;}
 -keep class org.nanohttpd.** {*;}
+# yt-dlp: its data classes are filled by reflection
+-keep class com.yausername.** {*;}
+-keep class org.apache.commons.compress.archivers.zip.** {*;}
+-dontwarn java.beans.**
+-dontwarn org.apache.commons.compress.**

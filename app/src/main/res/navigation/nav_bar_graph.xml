@@ -24,6 +24,10 @@
             android:label="DownloadsFragment"
             tools:layout="@layout/fragment_downloads" />
     </navigation>
+    <activity
+        android:id="@+id/browser_nav"
+        android:name="org.proninyaroslav.libretorrent.ui.browser.BrowserActivity"
+        android:label="BrowserActivity" />
     <navigation
         android:id="@+id/home_nav"
         app:startDestination="@id/homeFragment">

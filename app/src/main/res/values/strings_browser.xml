@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_find">Find video or audio on this page</string>
+    <string name="video_loading">Looking for videos</string>
+    <string name="video_nothing">No video found</string>
+    <string name="video_error">yt-dlp couldn\'t read this page</string>
+    <string name="video_live">Live</string>
+    <string name="video_video">Video</string>
+    <string name="video_audio">Audio</string>
+    <string name="video_quality">Quality</string>
+    <string name="video_best">Best</string>
+    <string name="video_height">%1$dp</string>
+    <string name="video_bitrate">%1$d kbit/s</string>
+    <string name="video_audio_original">Original, without converting</string>
+    <string name="video_subtitles">Add subtitles</string>
+    <string name="video_metadata">Add cover and title</string>
+    <string name="video_sponsors">Cut out sponsor segments</string>
+    <string name="video_cookies">Use my sign-in from the browser</string>
+    <string name="video_chosen">%1$d of %2$d videos chosen</string>
+    <string name="video_all_or_none">All or none</string>
+    <string name="http_error_no_access">ZeroTor needs access to the storage to save videos</string>
+    <string name="video_state_preparing">Looking for the video</string>
+    <string name="video_state_finishing">Putting the file together</string>
+    <string name="video_update_busy">Wait until all videos are downloaded, then update</string>
+    <plurals name="video_download">
+        <item quantity="one">Download %1$d video</item>
+        <item quantity="other">Download %1$d videos</item>
+    </plurals>
+    <string name="pref_video_group">Videos from sites</string>
+    <string name="pref_video_container">File type for videos</string>
+    <string name="pref_video_container_mp4">MP4, plays everywhere</string>
+    <string name="pref_video_container_mkv">MKV, best quality</string>
+    <string name="pref_video_sub_langs">Subtitle languages</string>
+    <string name="pref_video_sub_langs_summary">Codes such as es,en. Leave empty for your language and English.</string>
+    <string name="pref_video_extra_args">More yt-dlp options</string>
+    <string name="pref_video_extra_args_summary">Added to every download. For advanced users.</string>
+    <string name="pref_video_auto_update">Keep yt-dlp up to date</string>
+    <string name="pref_video_auto_update_summary">Sites change often, and old versions stop working. Updates come from the yt-dlp project on GitHub.</string>
+    <string name="pref_video_update">Update yt-dlp now</string>
+    <string name="pref_video_version">Installed: %1$s</string>
+    <string name="pref_video_version_included">Installed: the version that came with ZeroTor</string>
+    <string name="pref_video_updating">Updating yt-dlp</string>
+    <string name="pref_video_updated">yt-dlp was updated</string>
+    <string name="pref_video_up_to_date">yt-dlp is up to date</string>
+    <string name="pref_video_update_failed">Update failed: %1$s</string>
+    <string name="browser">Browser</string>
+    <string name="browser_address">Search or enter address</string>
+    <string name="browser_close">Close browser</string>
+    <string name="browser_reload">Reload</string>
+    <string name="browser_stop">Stop</string>
+    <string name="browser_back">Back</string>
+    <string name="browser_forward">Forward</string>
+    <string name="browser_empty">Open a site, play a video there, then tap Download. Your bookmarks will appear here.</string>
+    <string name="browser_download_count">Download (%1$d)</string>
+    <string name="browser_video_of_page">Video of this page, choose the quality</string>
+    <string name="browser_media">%1$s from %2$s</string>
+    <string name="browser_not_downloadable">This file only exists inside the page and can\'t be downloaded</string>
+    <string name="browser_new_tab">New tab</string>
+    <string name="browser_close_tab">Close tab</string>
+    <string name="browser_open_in_tab">Open in new tab</string>
+    <string name="browser_download_image">Download image</string>
+    <string name="browser_add_bookmark">Add bookmark</string>
+    <string name="browser_remove_bookmark">Remove bookmark</string>
+    <string name="browser_remove_bookmark_question">Remove the bookmark \"%1$s\"?</string>
+    <string name="browser_bookmark_added">Bookmark added</string>
+    <string name="browser_history">History</string>
+    <string name="browser_no_history">You haven\'t visited any pages yet</string>
+    <string name="browser_desktop">Desktop site</string>
+    <string name="browser_adblock">Block ads</string>
+    <string name="browser_adblock_site">Block on this site (%1$d blocked)</string>
+    <string name="browser_update_filters">Update ad filters</string>
+    <string name="browser_updating_filters">Updating ad filters</string>
+    <string name="browser_filters_updated">Ad filters updated</string>
+    <string name="browser_filters_failed">Ad filters couldn\'t be updated. The old ones still work.</string>
+    <string name="browser_clear_data">Clear browsing data</string>
+    <string name="browser_clear_question">Delete the history, cookies and stored data of all sites? You will be signed out. Bookmarks stay.</string>
+    <string name="browser_clear">Clear</string>
+    <string name="browser_cleared">Browsing data cleared</string>
+    <string name="browser_popup_blocked">Pop-up blocked: %1$s</string>
+    <string name="browser_open">Open</string>
+    <string name="browser_open_app">Open app</string>
+    <string name="browser_open_app_question">%1$s wants to open another app</string>
+    <string name="browser_no_app">No app can open this link</string>
+    <string name="browser_crashed">The page has crashed</string>
+    <plurals name="browser_tabs">
+        <item quantity="one">%1$d tab</item>
+        <item quantity="other">%1$d tabs</item>
+    </plurals>
+    <string-array name="pref_video_container_entries">
+        <item>@string/pref_video_container_mp4</item>
+        <item>@string/pref_video_container_mkv</item>
+    </string-array>
+    <string-array name="pref_video_container_values" translatable="false">
+        <item>MP4</item>
+        <item>MKV</item>
+    </string-array>
+</resources>

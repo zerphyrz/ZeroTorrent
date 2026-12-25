@@ -23,6 +23,12 @@ import org.proninyaroslav.libretorrent.core.system.SystemFacadeHelper;
 
 public class HttpDownloadPrefs {
     private static final int DEFAULT_PARALLEL = 3;
+    private static final String KEY_VIDEO_AUDIO_ONLY = "video_audio_only";
+    private static final String KEY_VIDEO_HEIGHT = "video_height";
+    private static final String KEY_VIDEO_AUDIO_FORMAT = "video_audio_format";
+    private static final String KEY_VIDEO_METADATA = "video_metadata";
+    private static final String KEY_VIDEO_SUBTITLES = "video_subtitles";
+    private static final String KEY_VIDEO_SPONSORS = "video_sponsors";
 
     private final Context context;
     private final SharedPreferences pref;
@@ -66,6 +72,76 @@ public class HttpDownloadPrefs {
 
     public void folder(@NonNull String path) {
         pref.edit().putString(context.getString(R.string.pref_key_http_folder), path).apply();
+    }
+
+    private String text(int key, String def) {
+        return pref.getString(context.getString(key), def);
+    }
+
+    public boolean videoMkv() {
+        return "MKV".equals(text(R.string.pref_key_video_container, "MP4"));
+    }
+
+    /** Comma-separated codes; the language of the device and English by default. */
+    @NonNull
+    public String videoSubtitleLanguages() {
+        var languages = text(R.string.pref_key_video_sub_langs, "").trim();
+        if (!languages.isEmpty()) {
+            return languages;
+        }
+        var own = java.util.Locale.getDefault().getLanguage();
+        var english = "en,en-[A-Z]{2}";
+        return own.isEmpty() || own.equals("en") ? english : own + "," + own + "-[A-Z]{2}," + english;
+    }
+
+    public String videoExtraArguments() {
+        return text(R.string.pref_key_video_extra_args, "");
+    }
+
+    public boolean videoAudioOnly() {
+        return pref.getBoolean(KEY_VIDEO_AUDIO_ONLY, false);
+    }
+
+    /** 0 for the best quality. */
+    public int videoHeight() {
+        return pref.getInt(KEY_VIDEO_HEIGHT, 0);
+    }
+
+    public String videoAudioFormat() {
+        return pref.getString(KEY_VIDEO_AUDIO_FORMAT, "ORIGINAL");
+    }
+
+    public boolean videoMetadata() {
+        return pref.getBoolean(KEY_VIDEO_METADATA, true);
+    }
+
+    public boolean videoSubtitles() {
+        return pref.getBoolean(KEY_VIDEO_SUBTITLES, false);
+    }
+
+    public boolean videoRemoveSponsors() {
+        return pref.getBoolean(KEY_VIDEO_SPONSORS, false);
+    }
+
+    /**
+     * Keeps the choice for the next video.
+     *
+     * @param height      -1 to leave it as it is
+     * @param audioFormat null to leave it as it is
+     */
+    public void rememberVideo(boolean audioOnly, int height, String audioFormat, boolean metadata,
+                              boolean subtitles, boolean removeSponsors) {
+        var edit = pref.edit()
+                .putBoolean(KEY_VIDEO_AUDIO_ONLY, audioOnly)
+                .putBoolean(KEY_VIDEO_METADATA, metadata)
+                .putBoolean(KEY_VIDEO_SUBTITLES, subtitles)
+                .putBoolean(KEY_VIDEO_SPONSORS, removeSponsors);
+        if (audioOnly && audioFormat != null) {
+            edit.putString(KEY_VIDEO_AUDIO_FORMAT, audioFormat);
+        } else if (!audioOnly && height >= 0) {
+            edit.putInt(KEY_VIDEO_HEIGHT, height);
+        }
+        edit.apply();
     }
 
     public boolean startAniyomiAtOnce() {

@@ -42,6 +42,42 @@
             app:singleLineTitle="false" />
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="@string/pref_video_group">
+        <ListPreference
+            android:defaultValue="MP4"
+            android:entries="@array/pref_video_container_entries"
+            android:entryValues="@array/pref_video_container_values"
+            android:key="@string/pref_key_video_container"
+            android:title="@string/pref_video_container"
+            app:singleLineTitle="false"
+            app:useSimpleSummaryProvider="true" />
+
+        <EditTextPreference
+            android:key="@string/pref_key_video_sub_langs"
+            android:summary="@string/pref_video_sub_langs_summary"
+            android:title="@string/pref_video_sub_langs"
+            app:singleLineTitle="false" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="@string/pref_key_video_auto_update"
+            android:summary="@string/pref_video_auto_update_summary"
+            android:title="@string/pref_video_auto_update"
+            app:singleLineTitle="false" />
+
+        <Preference
+            android:key="@string/pref_key_video_update"
+            android:persistent="false"
+            android:title="@string/pref_video_update"
+            app:singleLineTitle="false" />
+
+        <EditTextPreference
+            android:key="@string/pref_key_video_extra_args"
+            android:summary="@string/pref_video_extra_args_summary"
+            android:title="@string/pref_video_extra_args"
+            app:singleLineTitle="false" />
+    </PreferenceCategory>
+
     <PreferenceCategory android:title="@string/pref_http_aniyomi_group">
         <SwitchPreferenceCompat
             android:defaultValue="true"

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/new_tab" android:title="@string/browser_new_tab" />
+    <item android:id="@+id/bookmark" android:title="@string/browser_add_bookmark" />
+    <item android:id="@+id/history" android:title="@string/browser_history" />
+    <item android:id="@+id/share" android:title="@string/http_share" />
+    <item android:id="@+id/desktop" android:checkable="true" android:title="@string/browser_desktop" />
+    <item android:id="@+id/adblock" android:checkable="true" android:title="@string/browser_adblock" />
+    <item android:id="@+id/adblock_site" android:checkable="true" android:title="@string/browser_adblock_site" />
+    <item android:id="@+id/update_filters" android:title="@string/browser_update_filters" />
+    <item android:id="@+id/clear_data" android:title="@string/browser_clear_data" />
+</menu>

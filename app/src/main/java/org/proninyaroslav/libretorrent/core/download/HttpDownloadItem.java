@@ -35,9 +35,12 @@ public class HttpDownloadItem {
     public final int connections;
     public final boolean shielded;
     public final float[] spans;
+    public final FetchProgress.Phase phase;
+    public final boolean video;
 
     HttpDownloadItem(HttpDownload d, FetchProgress p) {
         id = d.id;
+        video = d.video != null;
         url = d.url;
         path = d.path;
         state = d.state;
@@ -46,6 +49,7 @@ public class HttpDownloadItem {
         name = p != null && p.fileName != null ? p.fileName
                 : d.fileName != null ? d.fileName : FileNames.guess(d.url, null);
         boolean running = p != null && state == HttpDownload.State.RUNNING;
+        phase = running ? p.phase : FetchProgress.Phase.TRANSFER;
         done = running ? p.done : d.done;
         total = running ? p.total : d.total;
         estimated = running && p.estimated;
@@ -72,7 +76,7 @@ public class HttpDownloadItem {
     }
 
     public boolean sameContent(HttpDownloadItem o) {
-        return name.equals(o.name) && state == o.state && done == o.done && total == o.total
+        return name.equals(o.name) && state == o.state && phase == o.phase && done == o.done && total == o.total
                 && speed == o.speed && java.util.Objects.equals(error, o.error)
                 && Arrays.equals(spans, o.spans);
     }

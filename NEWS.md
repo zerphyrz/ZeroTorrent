@@ -1,3 +1,9 @@
+### ZeroTor 1.1.0 (2026-12-25)
+
+* Videos and audio from the sites that yt-dlp supports, with quality choice, playlists, subtitles and MP3
+* Browser with ad and pop-up blocking that finds the videos of a page
+* Cookies are no longer sent to other sites when a download is redirected
+
 ### ZeroTor 1.0.0 (2026-12-25)
 
 First release of ZeroTor, based on LibreTorrent 4.1.1.

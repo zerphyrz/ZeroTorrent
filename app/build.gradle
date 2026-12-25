@@ -22,9 +22,9 @@ android {
         // Version code format: 0000xx0
         // xx - version code
         // trailing zero - auto increment for split ABI
-        versionCode 1000000
+        versionCode 1010000
         // Version format: major.minor.[revision][-some_info]
-        versionName '1.0.0'
+        versionName '1.1.0'
         vectorDrawables.useSupportLibrary = true
 
         ndk {
@@ -125,6 +125,15 @@ android {
         resValues = true
     }
 
+    packaging {
+        jniLibs {
+            // yt-dlp and ffmpeg are programs, and Android only runs programs from extracted libraries
+            useLegacyPackaging = true
+            // Archives that only look like libraries
+            keepDebugSymbols += '**/*.zip.so'
+        }
+    }
+
     testOptions {
         unitTests {
             includeAndroidResources = true
@@ -211,6 +220,9 @@ dependencies {
 
     /* HTTP downloader */
     implementation libs.okhttp
+    implementation libs.webkit
+    implementation libs.youtubedl
+    implementation libs.youtubedl.ffmpeg
     implementation libs.okhttp.dnsoverhttps
 
     /* Other */

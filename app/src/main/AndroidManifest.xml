@@ -152,6 +152,24 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".ui.video.VideoActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/http_downloads"
+            android:taskAffinity=""
+            android:theme="@style/SheetTheme"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.browser.BrowserActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|density"
+            android:exported="false"
+            android:label="@string/browser"
+            android:launchMode="singleTop"
+            android:theme="@style/AppTheme"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Aniyomi and its forks start external downloaders by this name. There is deliberately no
              intent filter: since Android 13 an explicit intent has to match a filter if there is
              one, and theirs doesn't. -->

@@ -24,12 +24,23 @@ public class FetchRequest {
     public final String fileName;
     /** Private directory for resume data. It must be the same when resuming. */
     public final File workDir;
+    /**
+     * What a stored download must have in common with this request to be resumed. It is the link,
+     * unless the same file is offered under changing links.
+     */
+    public final String identity;
 
     public FetchRequest(String url, Map<String, String> headers, File dir, String fileName, File workDir) {
+        this(url, headers, dir, fileName, workDir, url);
+    }
+
+    public FetchRequest(String url, Map<String, String> headers, File dir, String fileName, File workDir,
+                        String identity) {
         this.url = url;
         this.headers = headers == null ? Collections.emptyMap() : headers;
         this.dir = dir;
         this.fileName = fileName;
         this.workDir = workDir;
+        this.identity = identity;
     }
 }

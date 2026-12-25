@@ -43,6 +43,7 @@ import org.proninyaroslav.libretorrent.core.download.HttpDownloadPrefs;
 import org.proninyaroslav.libretorrent.core.fetch.FileNames;
 import org.proninyaroslav.libretorrent.core.utils.Utils;
 import org.proninyaroslav.libretorrent.databinding.SheetAddDownloadBinding;
+import org.proninyaroslav.libretorrent.ui.video.VideoActivity;
 
 import java.io.File;
 import java.util.HashMap;
@@ -85,6 +86,10 @@ public class DownloaderActivity extends AppCompatActivity {
             openTorrent(link);
             return;
         }
+        if (link != null && savedInstanceState == null && !intent.hasExtra("extra_filename") && VideoSites.isVideoPage(link)) {
+            openVideo(link);
+            return;
+        }
         readHeaders(intent);
 
         binding = SheetAddDownloadBinding.inflate(getLayoutInflater());
@@ -94,6 +99,14 @@ public class DownloaderActivity extends AppCompatActivity {
         binding.name.setText(readName(intent));
         binding.folder.setText(prefs.folder());
         binding.download.setOnClickListener(v -> submit());
+        binding.video.setOnClickListener(v -> {
+            var url = okhttp3.HttpUrl.parse(textOf(binding.link.getText()));
+            if (url == null) {
+                binding.linkLayout.setError(getString(R.string.http_bad_link));
+            } else {
+                openVideo(url.toString());
+            }
+        });
         binding.allowAccess.setOnClickListener(v -> requestAccess());
         if (clipboardRead) {
             showSheet();
@@ -270,6 +283,10 @@ public class DownloaderActivity extends AppCompatActivity {
             openTorrent(link);
             return;
         }
+        if (VideoSites.isVideoPage(link)) {
+            openVideo(link);
+            return;
+        }
         var url = okhttp3.HttpUrl.parse(link);
         if (url == null) {
             binding.linkLayout.setError(getString(R.string.http_bad_link));
@@ -292,6 +309,11 @@ public class DownloaderActivity extends AppCompatActivity {
         download.fromAniyomi = aniyomiMatches && folder.equals(aniyomiFolder.getPath());
         HttpDownloadManager.getInstance(this).add(download);
         Toast.makeText(this, R.string.http_added, Toast.LENGTH_SHORT).show();
+        finish();
+    }
+
+    private void openVideo(String link) {
+        startActivity(new Intent(this, VideoActivity.class).setData(Uri.parse(link)));
         finish();
     }
 

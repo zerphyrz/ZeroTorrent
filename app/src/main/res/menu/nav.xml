@@ -11,6 +11,11 @@
         android:title="@string/torrents" />
 
     <item
+        android:id="@+id/browser_nav"
+        android:icon="@drawable/ic_public_24px"
+        android:title="@string/browser" />
+
+    <item
         android:id="@+id/feed_nav"
         android:icon="@drawable/ic_rss_feed_24px"
         android:title="@string/feed" />
