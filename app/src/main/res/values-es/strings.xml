@@ -537,7 +537,6 @@
     <string name="pref_streaming_error">Tienes que usar un puerto y nombre de red válidos y que no estén ya ocupados para retransmitir contenido.</string>
     <!-- About dialog -->
     <string name="about_title">Acerca de</string>
-    <string name="about_description">Para más información y colaborar con el proyecto visita: &lt;a href=https://gitlab.com/proninyaroslav/libretorrent&gt;https://gitlab.com/proninyaroslav/libretorrent&lt;/a&gt;&lt;br&gt;&lt;br&gt; LibreTorrent es un cliente torrent «copyleft» y totalmente libre (&lt;a href=https://www.gnu.org/copyleft/gpl.html&gt;GPLv3+&lt;/a&gt;) para Android 4+, basado en la biblioteca libtorrent (con la interfaz Java &lt;a href=https://github.com/aldenml/libtorrent4j&gt;libtorrent4j&lt;/a&gt;).&lt;br&gt;&lt;br&gt;</string>
     <string name="about_changelog">Registro de cambios</string>
     <string name="pref_header_streaming">Retransmitir contenido local</string>
     <string name="pref_watch_dir_delete_file_title">Borrar archivo «.torrent» tras añadirlo</string>
@@ -568,9 +567,8 @@
     <string name="pref_foreground_notify_combined_pause_button_title">Botón de pausa combinado</string>
     <string name="error_open_torrent">No se pudo abrir el torrent</string>
     <string name="exact_alarm_permission_warning">Para que el programador funcione, debes obtener el permiso en un diálogo especial del sistema. ¿Continuar?</string>
-    <string name="perm_denied_warning_android_r">El permiso de acceso a todos los archivos es necesario tanto para descargar torrents como para abrir archivos «.torrent» en todo tipo de carpetas. Sin este permiso LibreTorrent solo podrá ver una pequeña parte del sistema de archivos. ¿Estás seguro de querer denegar este permiso?</string>
+    <string name="perm_denied_warning_android_r">El permiso de acceso a todos los archivos es necesario tanto para descargar torrents como para abrir archivos «.torrent» en todo tipo de carpetas. Sin este permiso ZeroTor solo podrá ver una pequeña parte del sistema de archivos. ¿Estás seguro de querer denegar este permiso?</string>
     <string name="manage_all_files_warning_dialog_title">Advertencia</string>
-    <string name="manage_all_files_warning_dialog_description">No utilices la versión de LibreTorrent en Google Play si quieres guardar torrents en carpetas más allá de las predefinidas (e.j. que no sean la de «Descargas»).\nPuedes ver otras formas de descargar la aplicación en la página web del proyecto.</string>
     <string name="pref_validate_https_trackers_title">Validar certificados HTTPS de rastreadores</string>
     <string name="pref_validate_https_trackers_summary">Se validarán los certificados HTTPS tanto de rastreadores como de semillas web cotejándolos con el almacén de certificados del sistema.</string>
     <string name="download_first_last_pieces">Descargar primeras y últimas partes primero</string>

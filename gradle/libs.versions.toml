@@ -24,6 +24,7 @@ libtorrent4j = "2.1.0-38"
 lifecycle = "2.11.0"
 material = "1.13.0"
 moshi = "1.15.2"
+okhttp = "4.12.0"
 navigation = "2.9.8"
 navigationSafeargs = "2.9.8"
 paging = "3.5.0"
@@ -71,6 +72,10 @@ moshi = { group = "com.squareup.moshi", name = "moshi", version.ref = "moshi" }
 moshi-adapters = { group = "com.squareup.moshi", name = "moshi-adapters", version.ref = "moshi" }
 navigation-fragment = { group = "androidx.navigation", name = "navigation-fragment", version.ref = "navigation" }
 navigation-ui = { group = "androidx.navigation", name = "navigation-ui", version.ref = "navigation" }
+okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
+okhttp-dnsoverhttps = { group = "com.squareup.okhttp3", name = "okhttp-dnsoverhttps", version.ref = "okhttp" }
+okhttp-mockwebserver = { group = "com.squareup.okhttp3", name = "mockwebserver", version.ref = "okhttp" }
+okhttp-tls = { group = "com.squareup.okhttp3", name = "okhttp-tls", version.ref = "okhttp" }
 paging-runtime = { group = "androidx.paging", name = "paging-runtime", version.ref = "paging" }
 paging-rxjava3 = { group = "androidx.paging", name = "paging-rxjava3", version.ref = "paging" }
 preference = { group = "androidx.preference", name = "preference", version.ref = "preference" }

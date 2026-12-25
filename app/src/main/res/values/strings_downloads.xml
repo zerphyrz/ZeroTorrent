@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="http_downloads">Downloads</string>
+    <string name="http_add_link">Add link</string>
+    <string name="http_download">Download</string>
+    <string name="http_link">Link</string>
+    <string name="http_file_name">File name</string>
+    <string name="http_file_name_hint">Leave empty to use the name from the server</string>
+    <string name="http_folder">Folder</string>
+    <string name="http_access_hint">To save into the folder of another app, ZeroTor needs access to all files.</string>
+    <string name="http_allow_access">Allow access</string>
+    <string name="http_added">Download added</string>
+    <string name="http_bad_link">Enter a link that starts with http:// or https://</string>
+    <string name="http_bad_folder">Enter a full path, such as /storage/emulated/0/Download</string>
+    <string name="http_idle">Nothing is downloading</string>
+    <string name="http_empty">Add a link, or choose ZeroTor as the external downloader in your anime app. Finished files stay in this list.</string>
+    <string name="http_remove_finished">Clear finished</string>
+    <string name="http_remove">Remove</string>
+    <string name="http_remove_question">Remove this download? What has been downloaded so far will be deleted.</string>
+    <string name="http_delete_file">Delete file</string>
+    <string name="http_delete_file_question">Delete this file from the device?</string>
+    <string name="http_copy_link">Copy link</string>
+    <string name="http_share">Share</string>
+    <string name="http_retry">Try again</string>
+    <string name="http_more">More options</string>
+    <string name="http_file_missing">The file was moved or deleted</string>
+    <string name="http_no_app">No app can open this file</string>
+    <string name="http_state_connecting">Connecting</string>
+    <string name="http_state_queued">In queue</string>
+    <string name="http_state_waiting">Waiting for the connection</string>
+    <string name="http_state_waiting_unmetered">Waiting for a network that your settings allow</string>
+    <string name="http_state_paused">Paused</string>
+    <string name="http_state_paused_at">Paused at %1$s of %2$s</string>
+    <string name="http_state_finished">Download finished</string>
+    <string name="http_notify_preparing">Preparing downloads</string>
+    <string name="http_amount">%1$s of %2$s</string>
+    <string name="http_amount_estimated">%1$s of about %2$s</string>
+    <string name="http_amount_eta">%1$s, %2$s left</string>
+    <string name="http_seconds">%1$d s</string>
+    <string name="http_minutes">%1$d min</string>
+    <string name="http_hours">%1$d h %2$d min</string>
+    <string name="http_speed">%1$s/s</string>
+    <string name="http_number_unit">%1$s %2$s</string>
+    <string name="http_unit_kb">kB/s</string>
+    <string name="http_unit_mb">MB/s</string>
+    <string name="http_unit_gb">GB/s</string>
+    <string name="http_error_network">The connection failed. Check your network, then try again.</string>
+    <string name="http_error_status">The server refused: %1$s. The link may have expired.</string>
+    <string name="http_error_live">Live streams can\'t be downloaded</string>
+    <string name="http_error_audio">This stream keeps its audio in a separate file, which isn\'t supported. Choose another server or quality.</string>
+    <string name="http_error_protected">This stream is copy-protected</string>
+    <string name="http_error_unsupported">DASH streams aren\'t supported. Choose another server or quality.</string>
+    <string name="http_error_playlist">The stream\'s playlist is broken. Choose another server or quality.</string>
+    <string name="http_error_changed">The file on the server has changed. Remove this download and add it again.</string>
+    <string name="http_error_storage">Can\'t save the file: %1$s</string>
+    <string name="pref_http_speed">Speed</string>
+    <string name="pref_http_aniyomi_group">Anime apps</string>
+    <string name="pref_http_connections">Connections per download</string>
+    <string name="pref_http_parallel">Downloads at the same time</string>
+    <string name="pref_http_shield">ISP shield</string>
+    <string name="pref_http_shield_summary">Hides which sites you download from by encrypting DNS and splitting TLS handshakes. Automatic uses it only for sites that are blocked.</string>
+    <string name="pref_http_shield_off">Off</string>
+    <string name="pref_http_shield_auto">Automatic</string>
+    <string name="pref_http_shield_always">Always</string>
+    <string name="pref_http_folder">Folder for downloads</string>
+    <string name="pref_http_aniyomi">Start at once</string>
+    <string name="pref_http_aniyomi_summary">Episodes sent by Aniyomi and similar apps go straight into the app\'s own folder, without asking</string>
+    <string name="pref_http_help">In Aniyomi, open Settings, then Downloads. Turn on the external downloader and choose ZeroTor.</string>
+    <string name="http_share_filter">Download with ZeroTor</string>
+    <plurals name="http_downloading">
+        <item quantity="one">%1$d download</item>
+        <item quantity="other">%1$d downloads</item>
+    </plurals>
+    <plurals name="http_connections">
+        <item quantity="one">%1$d connection</item>
+        <item quantity="other">%1$d connections</item>
+    </plurals>
+    <plurals name="http_connections_shielded">
+        <item quantity="one">%1$d connection, ISP shield on</item>
+        <item quantity="other">%1$d connections, ISP shield on</item>
+    </plurals>
+    <string-array name="pref_http_shield_entries">
+        <item>@string/pref_http_shield_off</item>
+        <item>@string/pref_http_shield_auto</item>
+        <item>@string/pref_http_shield_always</item>
+    </string-array>
+    <string-array name="pref_http_shield_values" translatable="false">
+        <item>OFF</item>
+        <item>AUTO</item>
+        <item>ALWAYS</item>
+    </string-array>
+    <string-array name="pref_http_connections_values" translatable="false">
+        <item>8</item>
+        <item>16</item>
+        <item>32</item>
+        <item>64</item>
+        <item>128</item>
+    </string-array>
+    <string-array name="pref_http_parallel_values" translatable="false">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>5</item>
+        <item>8</item>
+    </string-array>
+</resources>

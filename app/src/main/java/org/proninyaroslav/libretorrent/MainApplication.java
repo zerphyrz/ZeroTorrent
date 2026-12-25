@@ -29,7 +29,6 @@ import android.app.Application;
 import org.acra.ACRA;
 import org.acra.config.CoreConfigurationBuilder;
 import org.acra.config.DialogConfigurationBuilder;
-import org.acra.config.MailSenderConfigurationBuilder;
 import org.acra.data.StringFormat;
 import org.proninyaroslav.libretorrent.core.RepositoryHelper;
 import org.proninyaroslav.libretorrent.core.settings.SettingsRepository;
@@ -57,9 +56,6 @@ public class MainApplication extends Application {
         builder
                 .withBuildConfigClass(BuildConfig.class)
                 .withReportFormat(StringFormat.JSON);
-        builder.withPluginConfigurations(new MailSenderConfigurationBuilder()
-                .withMailTo("proninyaroslav@mail.ru")
-                .build());
         builder.withPluginConfigurations(new DialogConfigurationBuilder()
                 .withEnabled(true)
                 .withReportDialogClass(ErrorReportActivity.class)

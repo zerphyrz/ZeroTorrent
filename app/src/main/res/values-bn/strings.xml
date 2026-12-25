@@ -404,7 +404,6 @@
     <string name="pref_streaming_error">Selected port or hostname for streaming is busy or incorrect. Please fix it</string>
     <!-- About dialog -->
     <string name="about_title">LibreTorrent এর সম্পর্কে</string>
-    <string name="about_description">আরও তথ্য এবং প্রকল্পে সাহায্য করার জন্য: &lt;a href=https://gitlab.com/proninyaroslav/libretorrent&gt;https://gitlab.com/proninyaroslav/libretorrent&lt;/a&gt;&lt;br&gt;&lt;br&gt; LibreTorrent Android 4+ এর জন্য libtorrent-এর উপর ভিত্তি করে একটি বিনামূল্যের ও উম্মুক্ত টরেন্ট ক্লায়েন্ট , (Java wrapper &lt;a href=https://github.com/aldenml/libtorrent4j&gt;libtorrent4j&lt;/a&gt;) lib.&lt;br&gt;&lt;br&gt; LibreTorrent হল একটি বিনামূল্যের সফটওয়্যার, যা &lt;a href=http://www.gnu.org/copyleft/gpl.html&gt;GNU জেনারেল পাবলিক লাইসেন্স v3 (GPLv3) &lt;/a&gt; এর শর্তাবলীর অধীনে প্রকাশিত।</string>
     <string name="torrent_uploaded">আপলোডকৃত</string>
     <string name="torrent_leechers">শোষক</string>
     <string name="torrent_peers">পিয়ার</string>
@@ -544,7 +543,6 @@
     <string name="error_open_torrent">টরেন্ট ফাইল ওপেন করা যাচ্ছে না</string>
     <string name="download_first_last_pieces">প্রথম এবং শেষ টুকরা আগে ডাউনলোড করুন</string>
     <string name="manage_all_files_warning_dialog_title">সতর্কীকরণ</string>
-    <string name="manage_all_files_warning_dialog_description">\'Downloads\' কিংবা এরকম ফোল্ডার ব্যতিত অন্য কোথাও টরেন্ট সেভ করতে চাইলে Google Play এর LibreTorrent ভার্শনটি ব্যবহার করবেন না। প্রজেক্ট পেজ এ অন্যান্য ভার্শনের সোর্স রয়েছে।</string>
     <string name="apply_settings_after_reboot">অ্যাপটি পুনরায় চালু/রিস্টার্ট করার পর পরিবর্তনগুলো প্রয়োগ করা হবে।</string>
     <string name="pref_foreground_notification_category">বিজ্ঞপ্তি পছন্দসমূহ</string>
     <string name="pref_validate_https_trackers_title">HTTPS ট্র্যাকারের অনুমতিপত্র যাচাই করো</string>

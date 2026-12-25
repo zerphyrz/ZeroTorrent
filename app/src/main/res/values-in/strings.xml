@@ -534,7 +534,6 @@
     <string name="pref_streaming_error">Pilih port atau nama host yang tidak sibuk atau tidak salah untuk streaming.</string>
     <!-- About dialog -->
     <string name="about_title">Tentang</string>
-    <string name="about_description">Informasi lebih lanjut dan bagaimana membantu bantu proyek: &lt;a href=https://gitlab.com/proninyaroslav/libretorrent&gt;https://gitlab.com/proninyaroslav/libretorrent&lt;/a&gt;&lt;br&gt;&lt;br&gt; LibreTorrent adalah libre yang dihakcipta (&lt;a href=https://www.gnu.org/copyleft/gpl.html&gt;GPLv3+&lt;/a&gt;) klien torrent untuk Android 4+, berdasarkan libtorrent (Java wrapper &lt;a href=https://github.com/aldenml/libtorrent4j&gt;libtorrent4j&lt;/a&gt;) lib.&lt;br&gt;&lt;br&gt;</string>
     <string name="about_changelog">Catatan perubahan</string>
     <string name="pref_header_streaming">streaming</string>
     <string name="torrent_peers">Peer</string>
@@ -567,8 +566,7 @@
     <string name="pref_foreground_notify_sorting_entries_12">Tidak ada penyortiran</string>
     <string name="error_open_torrent">Tidak dapat membuka torrent</string>
     <string name="pref_foreground_notify_status_filter_entries_3">Mengunduh Metadata…</string>
-    <string name="manage_all_files_warning_dialog_description">Jangan gunakan versi Google Play LibreTorrent jika anda ingin menyimpan torrents dalam folder selain \'download\' dan sejenisnya. \nAda sumber lain di halaman proyek.</string>
-    <string name="perm_denied_warning_android_r">Akses semua file izin diperlukan untuk mengunduh torrent dan mengakses file .torrent di folder arbitrer. Tanpa izin ini, LibreTorrent hanya akan memiliki akses ke folder dalam jumlah terbatas. Apakah Anda yakin ingin menolak izin ini?</string>
+    <string name="perm_denied_warning_android_r">Akses semua file izin diperlukan untuk mengunduh torrent dan mengakses file .torrent di folder arbitrer. Tanpa izin ini, ZeroTor hanya akan memiliki akses ke folder dalam jumlah terbatas. Apakah Anda yakin ingin menolak izin ini?</string>
     <string name="manage_all_files_warning_dialog_title">Peringatan</string>
     <string name="exact_alarm_permission_warning">Agar penjadwal berfungsi, Anda harus mendapatkan izin dalam dialog sistem khusus. Lanjutkan?</string>
     <string name="torrent_speed_limit_dialog">Atur kecepatan dalam satuan KiB/s. Perlu diperhatikan bahwa mengatur batasan yang lebih tinggi pada satu torrent daripada batasan global tidak mengubah batasan global.</string>

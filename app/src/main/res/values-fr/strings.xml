@@ -532,7 +532,6 @@
     <string name="pref_streaming_error">Choisissez un port ou un nom d\'hôte pour le streaming qui n\'est pas occupé ou incorrect.</string>
     <!-- About dialog -->
     <string name="about_title">À propos</string>
-    <string name="about_description">Plus d\'information et comment aider le projet : &lt;a href=https://gitlab.com/proninyaroslav/libretorrent&gt;https://gitlab.com/proninyaroslav/libretorrent&lt;/a&gt;&lt;br&gt;&lt;br&gt; LibreTorrent est un client torrent Free as in Freedom pour Android 4+, basé sur libtorrent (Java wrapper &lt;a href=https://github.com/aldenml/libtorrent4j&gt;libtorrent4j&lt;/a&gt;) lib.&lt;br&gt;&lt;br&gt; LibreTorrent est un logiciel libre, publié sous les termes de la &lt;a href=http://www.gnu.org/copyleft/gpl.html&gt;Licence GNU General Public v3 (GPLv3)&lt;/a&gt;</string>
     <string name="about_changelog">Journal des modifications</string>
     <string name="pref_header_streaming">Streaming</string>
     <string name="pref_header_limitations">Limites</string>
@@ -547,8 +546,7 @@
     <string name="error_open_torrent">Impossible d\'ouvrir le torrent</string>
     <string name="pref_foreground_notify_status_filter_entries_0">Tous</string>
     <string name="pref_foreground_notify_status_filter_entries_2">Téléchargé</string>
-    <string name="manage_all_files_warning_dialog_description">N\'utilisez pas la version Google Play de LibreTorrent si vous souhaitez enregistrer des torrents dans des dossiers autres que \" Téléchargements \" et similaires. \nIl existe d\'autres sources sur la page du projet.</string>
-    <string name="perm_denied_warning_android_r">L\'autorisation d\'accès à tous les fichiers est nécessaire pour télécharger des torrents et accéder aux fichiers .torrent dans des dossiers arbitraires. Sans cette autorisation, LibreTorrent n\'aura accès qu\'à un nombre limité de dossiers. Êtes-vous sûr de vouloir refuser cette autorisation ?</string>
+    <string name="perm_denied_warning_android_r">L\'autorisation d\'accès à tous les fichiers est nécessaire pour télécharger des torrents et accéder aux fichiers .torrent dans des dossiers arbitraires. Sans cette autorisation, ZeroTor n\'aura accès qu\'à un nombre limité de dossiers. Êtes-vous sûr de vouloir refuser cette autorisation ?</string>
     <string name="pref_foreground_notify_status_filter_entries_1">En cours de téléchargement…</string>
     <string name="pref_foreground_notify_status_filter_entries_4">Erreur</string>
     <string name="manage_all_files_warning_dialog_title">Attention</string>

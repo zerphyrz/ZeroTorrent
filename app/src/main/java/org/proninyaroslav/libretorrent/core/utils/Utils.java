@@ -66,8 +66,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.divider.MaterialDividerItemDecoration;
 import com.google.android.material.motion.MotionUtils;
 
-import org.acra.ACRA;
-import org.acra.ReportField;
 import org.apache.commons.io.IOUtils;
 import org.libtorrent4j.FileStorage;
 import org.proninyaroslav.libretorrent.R;
@@ -304,14 +302,18 @@ public class Utils {
         return clipboardText;
     }
 
-    public static void reportError(@Nullable Throwable error,
-                                   @Nullable String comment
+    /** Lets the user decide where a crash report goes. */
+    public static void shareReport(@NonNull Context context,
+                                   @Nullable String comment,
+                                   @Nullable String stackTrace
     ) {
-        if (comment != null) {
-            ACRA.getErrorReporter().putCustomData(ReportField.USER_COMMENT.toString(), comment);
-        }
-
-        ACRA.getErrorReporter().handleSilentException(error);
+        var version = SystemFacadeHelper.getSystemFacade(context.getApplicationContext()).getAppVersionName();
+        var text = "ZeroTor " + version + ", Android " + Build.VERSION.RELEASE + ", " + Build.MODEL
+                + "\n\n" + (TextUtils.isEmpty(comment) ? "" : comment + "\n\n") + stackTrace;
+        var intent = new Intent(Intent.ACTION_SEND)
+                .setType(MIME_TEXT_PLAIN)
+                .putExtra(Intent.EXTRA_TEXT, text);
+        context.startActivity(Intent.createChooser(intent, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     }
 
     public static int dpToPx(@NonNull Context context, float dp) {

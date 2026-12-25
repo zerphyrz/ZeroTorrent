@@ -29,6 +29,14 @@
         android:id="@+id/action_streaming_settings"
         app:destination="@id/streamingSettingsFragment" />
 
+    <action
+        android:id="@+id/action_downloader_settings"
+        app:destination="@id/downloaderSettingsFragment" />
+
+    <fragment
+        android:id="@+id/downloaderSettingsFragment"
+        android:name="org.proninyaroslav.libretorrent.ui.settings.pages.DownloaderSettingsFragment"
+        android:label="DownloaderSettingsFragment" />
     <fragment
         android:id="@+id/appearanceSettingsFragment"
         android:name="org.proninyaroslav.libretorrent.ui.settings.pages.AppearanceSettingsFragment"

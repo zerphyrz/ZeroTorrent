@@ -1,3 +1,14 @@
+### ZeroTor 1.0.0 (2026-12-25)
+
+First release of ZeroTor, based on LibreTorrent 4.1.1.
+
+* HTTP and HLS downloader with up to 128 connections per file
+* ISP shield: encrypted DNS and split TLS handshakes
+* Works as an external downloader for Aniyomi and its forks (`aniyomi` build)
+* New name, icon and look, black by default
+* Higher default connection limits for torrents
+* Error reports are shared by the user instead of being mailed to the LibreTorrent developer
+
 ### Version 4.1.1 (2026-07-24)
 
 Temporarily downgrade libtorrent4j to maintain support for Android 8.1 and below

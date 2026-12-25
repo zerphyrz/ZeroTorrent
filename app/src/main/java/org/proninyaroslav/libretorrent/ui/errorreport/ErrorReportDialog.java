@@ -102,11 +102,8 @@ public class ErrorReportDialog extends DialogFragment {
                 .setPositiveButton(R.string.report, (dialog, which) -> {
                     var e = binding.comment.getText();
                     String comment = e == null ? null : e.toString();
-                    if (helper != null) {
-                        helper.sendCrash(comment, null);
-                    } else {
-                        Utils.reportError(exception, comment);
-                    }
+                    Utils.shareReport(requireActivity(), comment,
+                            exception == null ? stackTrace : Log.getStackTraceString(exception));
                     dismiss();
                 })
                 .setNegativeButton(R.string.cancel, (dialog, which) -> dismiss())

@@ -39,6 +39,7 @@ import org.proninyaroslav.libretorrent.R;
 import org.proninyaroslav.libretorrent.databinding.FragmentSettingsHeaderBinding;
 import org.proninyaroslav.libretorrent.ui.settings.pages.AppearanceSettingsFragmentDirections;
 import org.proninyaroslav.libretorrent.ui.settings.pages.BehaviorSettingsFragmentDirections;
+import org.proninyaroslav.libretorrent.ui.settings.pages.DownloaderSettingsFragmentDirections;
 import org.proninyaroslav.libretorrent.ui.settings.pages.FeedSettingsFragmentDirections;
 import org.proninyaroslav.libretorrent.ui.settings.pages.LimitationsSettingsFragmentDirections;
 import org.proninyaroslav.libretorrent.ui.settings.pages.NetworkSettingsFragmentDirections;
@@ -129,7 +130,9 @@ public class SettingsFragment extends AbstractListDetailFragment {
         var slidingPaneLayout = getSlidingPaneLayout();
 
         NavDirections action;
-        if (key.equals(getString(R.string.pref_key_appearance_settings))) {
+        if (key.equals(getString(R.string.pref_key_http_settings))) {
+            action = DownloaderSettingsFragmentDirections.actionDownloaderSettings();
+        } else if (key.equals(getString(R.string.pref_key_appearance_settings))) {
             action = AppearanceSettingsFragmentDirections.actionAppearanceSettings();
         } else if (key.equals(getString(R.string.pref_key_behavior_settings))) {
             action = BehaviorSettingsFragmentDirections.actionBehaviorSettings();

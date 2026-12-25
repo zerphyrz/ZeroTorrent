@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/pause_all" android:title="@string/pause_all" />
+    <item android:id="@+id/resume_all" android:title="@string/resume_all" />
+    <item android:id="@+id/remove_finished" android:title="@string/http_remove_finished" />
+</menu>

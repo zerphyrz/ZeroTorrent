@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
     <Preference
+        android:icon="@drawable/ic_download_24px"
+        android:key="@string/pref_key_http_settings"
+        android:persistent="false"
+        android:title="@string/http_downloads" />
+
+    <Preference
         android:icon="@drawable/ic_palette_24px"
         android:key="@string/pref_key_appearance_settings"
         android:persistent="false"

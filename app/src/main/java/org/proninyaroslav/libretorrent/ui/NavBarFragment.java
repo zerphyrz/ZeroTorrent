@@ -166,6 +166,15 @@ public class NavBarFragment extends Fragment {
 
     public void handleImplicitIntent() {
         var i = activity.getIntent();
+        if (MainActivity.ACTION_ADD_TORRENT_SHORTCUT.equals(i.getAction())
+                || MainActivity.ACTION_OPEN_TORRENT_DETAILS.equals(i.getAction())) {
+            // HomeFragment handles these, but it isn't the first tab
+            var navBar = getNavigationBarView();
+            if (navBar != null) {
+                navBar.setSelectedItemId(R.id.home_nav);
+            }
+            return;
+        }
         Uri uri = null;
         // Implicit intent with path to torrent file, http, magnet link or RSS/Atom feed
         if (i.getData() != null) {

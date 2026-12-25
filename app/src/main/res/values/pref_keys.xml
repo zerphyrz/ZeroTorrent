@@ -146,4 +146,12 @@
     <string name="pref_key_i2p_inbound_length_variance" translatable="false">pref_key_i2p_inbound_length_variance</string>
     <string name="pref_key_i2p_outbound_length_variance" translatable="false">pref_key_i2p_outbound_length_variance</string>
     <string name="pref_key_apply_i2p" translatable="false">pref_key_apply_i2p</string>
+
+    <!-- HTTP downloader settings -->
+    <string name="pref_key_http_settings" translatable="false">pref_key_http_settings</string>
+    <string name="pref_key_http_connections" translatable="false">pref_key_http_connections</string>
+    <string name="pref_key_http_parallel" translatable="false">pref_key_http_parallel</string>
+    <string name="pref_key_http_shield" translatable="false">pref_key_http_shield</string>
+    <string name="pref_key_http_folder" translatable="false">pref_key_http_folder</string>
+    <string name="pref_key_http_aniyomi" translatable="false">pref_key_http_aniyomi</string>
 </resources>

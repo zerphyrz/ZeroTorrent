@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/nav_bar"
-    app:startDestination="@id/home_nav">
+    app:startDestination="@id/downloads_nav">
 
     <action
         android:id="@+id/action_add_feed_dialog"
@@ -14,6 +14,16 @@
             app:argType="android.net.Uri" />
     </action>
 
+    <navigation
+        android:id="@+id/downloads_nav"
+        app:startDestination="@id/downloadsFragment">
+
+        <fragment
+            android:id="@+id/downloadsFragment"
+            android:name="org.proninyaroslav.libretorrent.ui.downloads.DownloadsFragment"
+            android:label="DownloadsFragment"
+            tools:layout="@layout/fragment_downloads" />
+    </navigation>
     <navigation
         android:id="@+id/home_nav"
         app:startDestination="@id/homeFragment">

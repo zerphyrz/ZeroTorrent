@@ -480,7 +480,6 @@
     <string name="pref_streaming_error">Pasirinkite prievadą arba kompiuterio vardą srautiniam perdavimui, kuris nėra užimtas arba neteisingas.</string>
     <!-- About dialog -->
     <string name="about_title">Apie</string>
-    <string name="about_description">Daugiau informacijos ir kaip padėti projektui: &lt;a href=https://gitlab.com/proninyaroslav/libretorrent&gt;https://gitlab.com/proninyaroslav/libretorrent&lt;/a&gt;&lt;br&gt;&lt;br&gt;LibreTorrent yra „Android“ 4+ skirtas torent klientas, paremtas „libtorrent“ („Java“ wrapper &lt;a href=https://github.com/aldenml/libtorrent4j&gt;libtorrent4j&lt;/a&gt;) biblioteka&lt;br&gt;&lt;br&gt;</string>
     <string name="about_changelog">Pakeitimų žurnalas</string>
     <string name="pref_header_streaming">Srautinis perdavimas</string>
     <string name="pref_port_range_title">Prievado diapazonas</string>
@@ -569,13 +568,12 @@
     <string name="pref_foreground_notify_combined_pause_button_title">Kombinuotas pauzės mygtukas</string>
     <string name="error_open_torrent">Nepavyksta atidaryti torento</string>
     <string name="exact_alarm_permission_warning">Kad tvarkaraštis veiktų, turite gauti leidimą specialiame sistemos dialogo lange. Vykdyti?</string>
-    <string name="perm_denied_warning_android_r">Norint atsisiųsti torentus ir pasiekti .torrent failus esančius bet kuriuose aplankuose, reikalingas prieigos prie visų failų leidimas. Be šio leidimo LibreTorrent turės prieigą tik prie riboto skaičiaus aplankų. Ar tikrai norite atmesti šį leidimą?</string>
+    <string name="perm_denied_warning_android_r">Norint atsisiųsti torentus ir pasiekti .torrent failus esančius bet kuriuose aplankuose, reikalingas prieigos prie visų failų leidimas. Be šio leidimo ZeroTor turės prieigą tik prie riboto skaičiaus aplankų. Ar tikrai norite atmesti šį leidimą?</string>
     <string name="pref_validate_https_trackers_summary">HTTPS sekimo priemonių ir HTTPS žiniatinklio skleidėjų sertifikatas bus patvirtintas sistemos sertifikatų saugykloje.</string>
     <string name="manage_all_files_warning_dialog_title">Įspėjimas</string>
     <string name="pref_validate_https_trackers_title">Patikrinti HTTPS sekimo priemonių sertifikatą</string>
     <string name="download_first_last_pieces">Pirmiausia atsisiųsti pirmą ir paskutinę dalis</string>
     <string name="torrent_speed_limit_dialog">Nustatyti greitį KiB/s. Atkreipkite dėmesį, kad nustačius didesnę torento ribą nei globali riba, globali riba nebus pakeista.</string>
-    <string name="manage_all_files_warning_dialog_description">Nenaudokite „Google Play“ LibreTorrent versijos, jei norite išsaugoti torrentus kituose aplankuose nei „Atsisiuntimai“ ir panašiai. \nProjekto puslapyje yra ir kitų šaltinių.</string>
     <string name="apply_settings_after_reboot">Pakeitimai bus pritaikyti iš naujo paleidus programą.</string>
     <string name="pref_posix_disk_io_title">POSIX Disk I/O</string>
     <string name="pref_locale_title">Kalba</string>

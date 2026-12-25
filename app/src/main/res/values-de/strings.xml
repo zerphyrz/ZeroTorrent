@@ -555,9 +555,8 @@
     <string name="torrent_peers">Peers</string>
     <string name="journal_filter_portmap_log">UPnP/NAT-PMP-Protokoll</string>
     <string name="journal_filter_dht_log">DHT-Protokoll</string>
-    <string name="perm_denied_warning_android_r">Die Berechtigung zum Zugriff auf alle Dateien ist erforderlich, um Torrents herunterzuladen und um auf .torrent-Dateien in beliebigen Ordnern zuzugreifen. Ohne diese Berechtigung kann LibreTorrent nur auf eine begrenzte Anzahl von Ordnern zugreifen. Sind Sie sich sicher, dass Sie diese Berechtigung verweigern möchten?</string>
+    <string name="perm_denied_warning_android_r">Die Berechtigung zum Zugriff auf alle Dateien ist erforderlich, um Torrents herunterzuladen und um auf .torrent-Dateien in beliebigen Ordnern zuzugreifen. Ohne diese Berechtigung kann ZeroTor nur auf eine begrenzte Anzahl von Ordnern zugreifen. Sind Sie sich sicher, dass Sie diese Berechtigung verweigern möchten?</string>
     <string name="manage_all_files_warning_dialog_title">Warnung</string>
-    <string name="manage_all_files_warning_dialog_description">Verwende nicht die Google Play-Version von LibreTorrent, wenn du die Torrents in anderen Ordnern als \'Downloads\' und ähnlichen speichern willst. \nAndere Quellen gibt es auf der Projektseite.</string>
     <string name="journal_filter_torrent_log">Torrent-Protokoll</string>
     <string name="pref_foreground_notify_sorting_entries_11">Beliebtheit (höchste zuerst)</string>
     <string name="pref_foreground_notify_combined_pause_button_title">Kombinierte Pause-Schaltfläche</string>
@@ -615,5 +614,4 @@
     <string name="current_storage">Aktueller Speicher</string>
     <string name="scroll_up">Nach oben Scrollen</string>
     <string name="scroll_down">Nach unten scrollen</string>
-    <string name="about_description">Mehr Informationen und wie Sie das Projekt unterstützen können: &lt;a href=https://gitlab.com/proninyaroslav/libretorrent&gt;https://gitlab.com/proninyaroslav/libretorrent&lt;/a&gt;&lt;br&gt;&lt;br&gt; LibreTorrent ist ein unter der Copyleft-Lizenz stehender freier (&lt;a href=https://www.gnu.org/copyleft/gpl.html&gt;GPLv3+&lt;/a&gt;) Torrent-Client für Android 4+, basierend auf der libtorrent-Bibliothek (Java-Wrapper &lt;a href=https://github.com/aldenml/libtorrent4j&gt;libtorrent4j&lt;/a&gt;).&lt;br&gt;&lt;br&gt;</string>
 </resources>

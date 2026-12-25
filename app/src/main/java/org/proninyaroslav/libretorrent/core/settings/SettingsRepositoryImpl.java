@@ -54,9 +54,9 @@ public class SettingsRepositoryImpl implements SettingsRepository {
         static final boolean playSoundNotify = true;
         static final boolean ledIndicatorNotify = true;
         static final boolean vibrationNotify = true;
-        static final PrefTheme theme = new PrefTheme.System();
+        static final PrefTheme theme = new PrefTheme.Dark();
         static final String locale = "system";
-        static final boolean dynamicColors = true;
+        static final boolean dynamicColors = false;
 
         static int ledIndicatorColorNotify(@NonNull Context context) {
             return ContextCompat.getColor(context, R.color.branding_color);
@@ -417,7 +417,7 @@ public class SettingsRepositoryImpl implements SettingsRepository {
     @Override
     public boolean blackBackgrounds() {
         return pref.getBoolean(appContext.getString(R.string.pref_key_theme_black_backgrounds),
-                false);
+                true);
     }
 
     @Override

@@ -530,7 +530,6 @@
     <string name="pref_streaming_error">供串流使用的主機名稱或連接埠不正確或忙碌中，請另行選擇。</string>
     <!-- About dialog -->
     <string name="about_title">關於</string>
-    <string name="about_description">更多資訊與協助此專案：&lt;a href=https://gitlab.com/proninyaroslav/libretorrent&gt;https://gitlab.com/proninyaroslav/libretorrent&lt;/a&gt;&lt;br&gt;&lt;br&gt; LibreTorrent 是一個無版權的自由 (&lt;a href=https://www.gnu.org/copyleft/gpl.html&gt;GPLv3+&lt;/a&gt;) Torrent 用戶端，專為 (版本 4 及以上的) Android 服務。此應用程式使用 libtorrent 程式庫 (Java 版本透過 &lt;a href=https://github.com/aldenml/libtorrent4j&gt;libtorrent4j&lt;/a&gt; 封裝以供)。&lt;br&gt;&lt;br&gt;</string>
     <string name="about_changelog">更新日誌</string>
     <string name="pref_default_trackers_list_summary">追蹤器列表。使用時機如下： \n1. 當新增任務時，預設列表將被自動加入至任務列表。 \n2. 用於取得磁力連結。</string>
     <string name="pref_default_trackers_list_title">預設追蹤器</string>
@@ -568,13 +567,12 @@
     <string name="error_open_torrent">無法開啟 Torrent</string>
     <string name="manage_all_files_warning_dialog_title">警告</string>
     <string name="torrent_speed_limit_dialog">設定速度單位為 KiB/s。注意，設定一個高於全域限制的 Torrent 速度上限將不會覆寫全域限制。</string>
-    <string name="manage_all_files_warning_dialog_description">若您想儲存 Torrent 至自訂資料夾而非「Downloads」之類的資料夾，請不要使用 Google Play 版本的 LibreTorrent。 \n在專案頁面上有其他來源。</string>
     <string name="pref_validate_https_trackers_title">驗證 HTTPS 追蹤器憑證</string>
     <string name="exact_alarm_permission_warning">要使排程器運作，您必須在一個特殊的系統對話方塊中取得權限。要繼續嗎？</string>
     <string name="pref_move_after_download_in_title">下載後移至</string>
     <string name="download_first_last_pieces">先下載首端和尾端</string>
     <string name="pref_validate_https_trackers_summary">HTTPS 追蹤器和 HTTPS web 種子的憑證將在系統憑證儲存中進行驗證。</string>
-    <string name="perm_denied_warning_android_r">存取所有檔案是下載 Torrent 和存取任意資料夾中的 .torrent 檔案的必要權限。若無此權限，LibreTorrent 將只能存取有限數量的資料夾。你確定要拒絕此權限嗎？</string>
+    <string name="perm_denied_warning_android_r">存取所有檔案是下載 Torrent 和存取任意資料夾中的 .torrent 檔案的必要權限。若無此權限，ZeroTor 將只能存取有限數量的資料夾。你確定要拒絕此權限嗎？</string>
     <string name="apply_settings_after_reboot">將在重新啟動應用程式後套用變更。</string>
     <string name="pref_posix_disk_io_title">POSIX 磁碟 I/O</string>
     <string name="pref_posix_disk_io_summary">注意：此選項僅用於特定狀況，如支援某些 SD 卡檔案系統。啟用簡單的 POSIX 磁碟 I/O，用於沒有 64 位元虛擬位址空間或不支援記憶體對應檔案的系統。</string>

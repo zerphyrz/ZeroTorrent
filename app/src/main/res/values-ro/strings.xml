@@ -537,7 +537,6 @@
     <string name="pref_streaming_error">Portul sau numele gazdei selectate pentru streaming care nu sunt ocupate sau incorecte.</string>
     <!-- About dialog -->
     <string name="about_title">Despre</string>
-    <string name="about_description">Pentru mai multe informații și pentru cum sa contribui la proiect accesați: &lt;a href=https://gitlab.com/proninyaroslav/libretorrent&gt;https://gitlab.com/proninyaroslav/libretorrent&lt;/a&gt;&lt;br&gt;&lt;br&gt; LibreTorrent este un libre copiat dupa abandonare (&lt;a href=https://www.gnu.org/copyleft/gpl.html&gt;GPLv3+&lt;/a&gt;) client de torrent pentru Android 4+, bazat pe biblioteca libtorrent (wrapper de Java &lt;a href=https://github.com/aldenml/libtorrent4j&gt;libtorrent4j&lt;/a&gt;).&lt;br&gt;&lt;br&gt;</string>
     <string name="about_changelog">Istoricul modificărilor</string>
     <string name="folder">Dosar</string>
     <string name="error_open_torrent">Nu se poate deschide torrent-ul</string>
@@ -555,7 +554,7 @@
     <string name="pref_foreground_notify_sorting_entries_4">Marime (cele mai mici sunt primele)</string>
     <string name="pref_foreground_notify_sorting_entries_5">Marime (cele mai mari sunt primele)</string>
     <string name="pref_foreground_notify_sorting_entries_6">Progres (cele mai mici sunt primele)</string>
-    <string name="perm_denied_warning_android_r">Acces la toate permisiunile pentru fisiere sunt necesare ca sa descarci torrenturi si sa acesezi fisiere .torrent in foldere abritrare. Fara aceasta permisiune, LibreTorrent o sa aiba acces la un numar limitat de foldere. Esti sigur ca vrei sa nu acepti aceasta permisiune?</string>
+    <string name="perm_denied_warning_android_r">Acces la toate permisiunile pentru fisiere sunt necesare ca sa descarci torrenturi si sa acesezi fisiere .torrent in foldere abritrare. Fara aceasta permisiune, ZeroTor o sa aiba acces la un numar limitat de foldere. Esti sigur ca vrei sa nu acepti aceasta permisiune?</string>
     <string name="torrent_speed_limit_dialog">Seteaza viteza in KiB/s. Nu uita ca daca setezi o limita mai mare pe un torrent decat limita globala, ea va fi inlocuita cu limita globala.</string>
     <string name="pref_foreground_notify_sorting_entries_11">Popularitare (cele mai mari sunt primele)</string>
     <string name="pref_foreground_notify_combined_pause_button_summary">Combină două butoane: Pauză toate si continuă toate. Butonul o să funcționeze ca un întrerupător. Atenție: starea butonului nu este afectată de pauza manuală/continuarea torrentului.</string>
@@ -572,7 +571,6 @@
     <string name="pref_foreground_notify_sorting_entries_10">Popularitate (cele mai mici sunt primele)</string>
     <string name="manage_all_files_warning_dialog_title">Avertizare</string>
     <string name="pref_default_trackers_list_summary">Lista de trackeri, este folosita in urmatoarele cazuri: \n1. Cand adaugi un torrent, lista prestabilita este adaugata automat la lista de torrenti. \n2. Folosit pentru a lua linkuri de magnet.</string>
-    <string name="manage_all_files_warning_dialog_description">Nu folosiți versiunea din Google Play a lui LibreTorrent daca vreți să salvați torrente in foldere diferite de \'Descarcari\' și similare. \nExistă alte surse pe pagina proiectului.</string>
     <string name="pref_foreground_notify_combined_pause_button_title">Buton de pauza combinat</string>
     <string name="pref_foreground_notify_sorting_entries_9">TEV (cele mai mari sunt primele)</string>
     <string name="apply_settings_after_reboot">Schimbările vor fi aplicate după repornirea aplicației.</string>

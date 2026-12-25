@@ -127,7 +127,6 @@
     <string name="perm_denied_title">Permissão negada</string>
     <string name="perm_denied_warning">A permissão de armazenamento é necessária para descarregar torrents e aceder ficheiros .torrent. Realmente quer negar esta permissão?</string>
     <string name="manage_all_files_warning_dialog_title">Atenção</string>
-    <string name="manage_all_files_warning_dialog_description">Não use a versão do Google Play do LibreTorrent se quiser gravar torrents em pastas diferentes de \'Descargas\' e similares. \nExistem outras fontes na página do projeto.</string>
     <string name="add_torrent_title">Adicionar torrent</string>
     <string name="error_decode_torrent">Não foi possível decodificar o ficheiro .torrent. Talvez esteja danificado ou num formato inválido?</string>
     <string name="error_io_torrent">Não foi possível ler o ficheiro .torrent</string>
@@ -513,9 +512,8 @@
     <string name="pref_streaming_port">Porta</string>
     <string name="pref_streaming_error">Selecione uma porta ou nome de host para o stream que não está ocupada ou incorreta.</string>
     <string name="about_title">Sobre</string>
-    <string name="about_description">Mais informações e como ajudar o projeto: &lt;a href=https://gitlab.com/proninyaroslav/libretorrent&gt;https://gitlab.com/proninyaroslav/libretorrent&lt;/a&gt;&lt;br&gt;&lt;br&gt; LibreTorrent é um copylefted libre (&lt;a href=https://www.gnu.org/copyleft/gpl.html&gt;GPLv3+&lt;/a&gt;) cliente de torrent para Android 4+, baseado no libtorrent (Java wrapper &lt;a href=https:// github.com/aldenml/libtorrent4j&gt;libtorrent4j&lt;/a&gt;) lib.&lt;br&gt;&lt;br&gt;</string>
     <string name="about_changelog">Novidades</string>
-    <string name="perm_denied_warning_android_r">A permissão de acesso a todos os ficheiros é necessária para descarregar dos torrents e aceder ficheiros .torrent em pastas arbitrárias. Sem esta permissão, o LibreTorrent apenas terá acesso a um número limitado de pastas. Tem certeza de que deseja negar esta permissão?</string>
+    <string name="perm_denied_warning_android_r">A permissão de acesso a todos os ficheiros é necessária para descarregar dos torrents e aceder ficheiros .torrent em pastas arbitrárias. Sem esta permissão, o ZeroTor apenas terá acesso a um número limitado de pastas. Tem certeza de que deseja negar esta permissão?</string>
     <string name="pref_locale_title">Idioma</string>
     <string name="error_open_ip_filter_file">Não é possível abrir o ficheiro de filtro IP</string>
     <string name="error_select_folder">Não é possível abrir a pasta selecionada</string>

@@ -384,7 +384,6 @@
     <string name="pref_streaming_error">Seleccioneu un port o un nom d\'amfitrió per a la transmissió que no estigui ocupat o sigui incorrecte.</string>
     <!-- About dialog -->
     <string name="about_title">Quant a</string>
-    <string name="about_description">Més informació i com ajudar al projecte: &lt;a href=https://gitlab.com/proninyaroslav/libretorrent&gt;https://gitlab.com/proninyaroslav/libretorrent&lt;/a&gt;&lt;br&gt;&lt;br&gt;LibreTorrent és un client torrent lliure (copyleft) (&lt;a href=https://www.gnu.org/copyleft/gpl.html&gt;GPLv3+&lt;/a&gt;) per Android 4+, basat en la biblioteca libtorrent (i el wrapper Java &lt;a href=https://github.com/aldenml/libtorrent4j&gt;libtorrent4j&lt;/a&gt;).&lt;br&gt;&lt;br&gt;</string>
     <string name="deleting">Eliminant…</string>
     <string name="warning">Atenció</string>
     <string name="force_recheck_torrent">Força la recomprovació</string>
@@ -447,7 +446,6 @@
     <string name="torrent_moving_title">Movent Torrent…</string>
     <string name="dialog_add_link_title">Entra l\'infohash, l\'enllaç magnet o l\'enllaç HTTP/S</string>
     <string name="notify_shutting_down">Apagant-se…</string>
-    <string name="manage_all_files_warning_dialog_description">No utilitzeu la versió de Google Play de LibreTorrent si voleu guardar els vostres Torrents a altres rutes a paty de \'Descàrregues\' o similar. \nHi ha altres fonts a la pàgina del projecte.</string>
     <string name="session_stats_listen_port">Port de comunicació: %1$s</string>
     <string name="session_stats_dht_nodes">Nodes DHT: %1$d</string>
     <string name="torrent_error_notify_title">Error de Torrent</string>
@@ -509,7 +507,7 @@
     <string name="exact_alarm_permission_warning">Perquè el programador funcioni, haureu d\'obtenir permís en un diàleg del sistema. Voleu procedir?</string>
     <string name="pref_feed_keep_items_time_title">Conserva els articles</string>
     <string name="pref_feed_remove_duplicates_title">No hi ha duplicats</string>
-    <string name="perm_denied_warning_android_r">Cal accedir a tots els permisos dels fitxers per baixar torrents i accedir als fitxers .torrent en carpetes arbitràries. Sense aquest permís, el LibreTorrent només tindrà accés a un nombre limitat de carpetes. Esteu segur que voleu denegar aquest permís?</string>
+    <string name="perm_denied_warning_android_r">Cal accedir a tots els permisos dels fitxers per baixar torrents i accedir als fitxers .torrent en carpetes arbitràries. Sense aquest permís, el ZeroTor només tindrà accés a un nombre limitat de carpetes. Esteu segur que voleu denegar aquest permís?</string>
     <string name="pref_keep_alive_title">Continua funcionant</string>
     <string name="pref_header_appearance">Aparença</string>
     <string name="pref_foreground_notify_sorting_entries_1">Nom (Z - A)</string>

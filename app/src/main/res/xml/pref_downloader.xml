@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory android:title="@string/pref_http_speed">
+        <ListPreference
+            android:defaultValue="64"
+            android:entries="@array/pref_http_connections_values"
+            android:entryValues="@array/pref_http_connections_values"
+            android:key="@string/pref_key_http_connections"
+            android:title="@string/pref_http_connections"
+            app:singleLineTitle="false"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            android:defaultValue="3"
+            android:entries="@array/pref_http_parallel_values"
+            android:entryValues="@array/pref_http_parallel_values"
+            android:key="@string/pref_key_http_parallel"
+            android:title="@string/pref_http_parallel"
+            app:singleLineTitle="false"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            android:defaultValue="AUTO"
+            android:entries="@array/pref_http_shield_entries"
+            android:entryValues="@array/pref_http_shield_values"
+            android:key="@string/pref_key_http_shield"
+            android:title="@string/pref_http_shield"
+            app:singleLineTitle="false"
+            app:useSimpleSummaryProvider="true" />
+
+        <org.proninyaroslav.libretorrent.ui.settings.customprefs.SummaryPreference
+            android:summary="@string/pref_http_shield_summary" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/pref_header_storage">
+        <Preference
+            android:key="@string/pref_key_http_folder"
+            android:persistent="false"
+            android:title="@string/pref_http_folder"
+            app:singleLineTitle="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/pref_http_aniyomi_group">
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="@string/pref_key_http_aniyomi"
+            android:summary="@string/pref_http_aniyomi_summary"
+            android:title="@string/pref_http_aniyomi"
+            app:singleLineTitle="false" />
+
+        <org.proninyaroslav.libretorrent.ui.settings.customprefs.SummaryPreference
+            android:summary="@string/pref_http_help" />
+    </PreferenceCategory>
+</PreferenceScreen>

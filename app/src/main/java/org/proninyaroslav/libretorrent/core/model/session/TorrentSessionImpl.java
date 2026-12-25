@@ -134,8 +134,8 @@ public class TorrentSessionImpl extends SessionManager
     private static final int[] pieceSize = {0, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768};
     /* Possible torrent versions to create. Zero is hybrid */
     private static final int[] torrentVersions = {0, 1, 2};
-    private static final String PEER_FINGERPRINT = "Lr"; /* called peer id */
-    private static final String USER_AGENT = "LibreTorrent %s";
+    private static final String PEER_FINGERPRINT = "ZO"; /* called peer id */
+    private static final String USER_AGENT = "ZeroTor/%s";
 
     private final InnerListener innerListener;
     private final ConcurrentLinkedQueue<TorrentEngineListener> listeners = new ConcurrentLinkedQueue<>();
@@ -1224,8 +1224,23 @@ public class TorrentSessionImpl extends SessionManager
         sp.setInteger(settings_pack.int_types.alert_mask.swigValue(), getAlertMask(settings).to_int());
         sp.setBoolean(settings_pack.bool_types.validate_https_trackers.swigValue(), settings.validateHttpsTrackers);
 
+        applySpeed(sp);
         applyI2p(settings, sp);
         applyProxy(settings, sp);
+    }
+
+    private void applySpeed(SettingsPack sp) {
+        // Find and fill connections quickly
+        sp.setInteger(settings_pack.int_types.connection_speed.swigValue(), 100);
+        sp.setInteger(settings_pack.int_types.torrent_connect_boost.swigValue(), 80);
+        sp.setInteger(settings_pack.int_types.peer_connect_timeout.swigValue(), 7);
+        // Keep enough requests in flight to fill fast links with a high latency
+        sp.setInteger(settings_pack.int_types.max_out_request_queue.swigValue(), 1500);
+        sp.setInteger(settings_pack.int_types.request_queue_time.swigValue(), 5);
+        sp.setInteger(settings_pack.int_types.whole_pieces_threshold.swigValue(), 30);
+        // Encrypt the whole stream, not only the handshake, where the peer supports it.
+        // Traffic shapers recognize plain BitTorrent.
+        sp.setBoolean(settings_pack.bool_types.prefer_rc4.swigValue(), true);
     }
 
     private void applyI2p(SessionSettings settings, SettingsPack sp) {

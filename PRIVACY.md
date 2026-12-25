@@ -35,6 +35,9 @@ The information that may be collected with these permissions are stored locally 
 ### Personal Data
 The developer doesn't collect personally identifiable data. Only except when you send crash logs.
 
+### ISP shield
+When the ISP shield of the downloader is active, the names of the servers that you download from are looked up with the public DNS services of Cloudflare (1.1.1.1) and Google (8.8.8.8), over an encrypted connection. Their privacy policies apply to these requests. You can turn the shield off in the downloader settings.
+
 ### Usage Data
 The developer doesn't collect usage data.
 

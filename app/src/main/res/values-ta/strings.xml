@@ -538,7 +538,6 @@
     <string name="pref_streaming_error">பிசியாக அல்லது தவறாக இல்லாத ச்ட்ரீமிங்கிற்கு ஒரு துறைமுகம் அல்லது ஓச்ட்பெயரைத் தேர்ந்தெடுக்கவும்.</string>
     <!-- About dialog -->
     <string name="about_title">பற்றி</string>
-    <string name="about_description">மேலும் செய்தி மற்றும் திட்டத்திற்கு எவ்வாறு உதவுவது: &lt;a href = https: //gitlab.com/pronininearoslav/libretorrent&gt; https://gitlab.com/pronininearoslav/libretorrent &lt;/a&gt;&lt;br&gt;&lt;br&gt; நூலகம் libre (&lt;a href = https: //www.gnu.org/copileft/gpl.html&gt; gplv3+&lt;/a&gt;) ஆண்ட்ராய்டு 4+ க்கான டொரண்ட் வாங்கி, லிப்டோரெண்டின் அடிப்படையில் (சாவா ரேப்பர் &lt;a href = https: // github.com/aldenml/libtorrent4j&gt;libtorrent4j&lt;/a&gt;) lib.&lt;br&gt;&lt;br&gt;</string>
     <string name="about_changelog">சேஞ்ச்</string>
     <string name="error_open_torrent">Torrent ஐ திறக்க முடியவில்லை</string>
     <string name="pref_watch_dir_delete_file_title">சேர்த்தபின் . torrent கோப்பை நீக்கு</string>
@@ -576,7 +575,6 @@
     <string name="torrent_version_entries_v1_only">வி 1 மட்டும்</string>
     <string name="torrent_version_entries_v2_only">வி 2 மட்டும்</string>
     <string name="pref_foreground_notify_combined_pause_button_summary">இரண்டு பொத்தான்களை ஒருங்கிணைக்கிறது: அனைத்தையும் இடைநிறுத்தி, அனைத்தையும் மீண்டும் தொடங்குங்கள். பொத்தான் ஒரு ச்விட்சர் போல வேலை செய்யும். எச்சரிக்கை: டொரண்டின் கையேடு இடைநிறுத்தம்/விண்ணப்பம் மூலம் பொத்தான் நிலை பாதிக்கப்படாது.</string>
-    <string name="manage_all_files_warning_dialog_description">\'பதிவிறக்கங்கள்\' தவிர வேறு கோப்புறைகளில் டோரண்டுகளை சேமிக்க விரும்பினால், லிப்ரெட்டோரண்டின் கூகிள் பிளே பதிப்பைப் பயன்படுத்த வேண்டாம். \nதிட்ட பக்கத்தில் பிற ஆதாரங்கள் உள்ளன.</string>
     <string name="pref_validate_https_trackers_title">HTTPS டிராக்கர்களின் சான்றிதழ்களை சரிபார்க்கவும்</string>
     <string name="pref_default_trackers_list_summary">டிராக்கர்ச் பட்டியல், பின்வரும் நிகழ்வுகளில் பயன்படுத்தப்படுகிறது:\n 1. ஒரு நீரோட்டத்தைச் சேர்க்கும்போது, இயல்புநிலை பட்டியல் தானாக டொரண்ட் பட்டியலில் சேர்க்கப்படும்.\n 2. காந்த இணைப்புகளைப் பெற பயன்படுகிறது.</string>
     <string name="go_to_folder">கோப்புறைக்குச் செல்லுங்கள்</string>

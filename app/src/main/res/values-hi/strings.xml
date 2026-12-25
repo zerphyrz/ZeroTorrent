@@ -489,7 +489,6 @@
     <string name="pref_streaming_error">स्ट्रीमिंग के लिए ऐसा पोर्ट या होस्टनाम चुनें जो व्यस्त या गलत न हो।</string>
     <!-- About dialog -->
     <string name="about_title">बारे में</string>
-    <string name="about_description">अधिक जानकारी और प्रोजेक्ट में मदद कैसे करें: &lt;a href=https://gitlab.com/proniyaroslav/libretorrent&gt;https://gitlab.com/proninyaroslav/libretorrent&lt;/a&gt;&lt;br&gt;&lt;br&gt; LibreTorrent एक कॉपीलेफ्टेड है Android 4+ के लिए लिब्रे (&lt;a href=https://www.gnu.org/copyleft/gpl.html&gt;GPLv3+&lt;/a&gt;) torrent क्लाइंट, libtorrent (जावा रैपर &lt;a href=https://) पर आधारित है। github.com/aldenml/libtorrent4j&gt;libtorrent4j&lt;/a&gt;) lib.&lt;br&gt;&lt;br&gt;</string>
     <string name="about_changelog">चेंजलॉग</string>
     <string name="apply">लागू करे</string>
     <string name="drawer_sorting_size">माप</string>
@@ -574,10 +573,9 @@
     <string name="journal_started_recording">रिकार्डिंग शुरू की</string>
     <string name="pref_validate_https_trackers_summary">HTTPS ट्रैकर्स और HTTPS वेब सीड्स का प्रमाणपत्र सिस्टम सर्टिफिकेट स्टोर में मान्य किया जाएगा।</string>
     <string name="drawer_date_added">दिनांक जोड़ा गया</string>
-    <string name="manage_all_files_warning_dialog_description">यदि आप torrents को \'डाउनलोड\' और इसी तरह के फोल्डरों के अलावा अन्य फोल्डरों में सहेजना चाहते हैं तो LibreTorrent के Google Play संस्करण का उपयोग न करें। \nपरियोजना पेज पर अन्य स्रोत भी हैं।</string>
     <string name="pref_foreground_notify_status_filter_entries_3">मेटाडेटा डाउनलोड हो रहा है…</string>
     <string name="exact_alarm_permission_warning">शेड्यूलर को काम करने के लिए, आपको एक विशेष सिस्टम संवाद में अनुमति प्राप्त करनी होगी। आगे बढ़ें?</string>
-    <string name="perm_denied_warning_android_r">Torrent डाउनलोड करने और मनमाने फोल्डरों में .torrent फाइलों तक पहुंचने के लिए सभी फाइलों तक पहुंच की अनुमति आवश्यक है। इस अनुमति के बिना, LibreTorrent के पास केवल सीमित संख्या में फोल्डरों तक पहुंच होगी। क्या आप वाकई इस अनुमति को अस्वीकार करना चाहते हैं?</string>
+    <string name="perm_denied_warning_android_r">Torrent डाउनलोड करने और मनमाने फोल्डरों में .torrent फाइलों तक पहुंचने के लिए सभी फाइलों तक पहुंच की अनुमति आवश्यक है। इस अनुमति के बिना, ZeroTor के पास केवल सीमित संख्या में फोल्डरों तक पहुंच होगी। क्या आप वाकई इस अनुमति को अस्वीकार करना चाहते हैं?</string>
     <string name="pref_foreground_notify_combined_pause_button_summary">दो बटनों को जोड़ता है: सभी को रोकें और सभी को फिर से शुरू करें। बटन स्विचर की तरह काम करेगा. चेतावनी: बटन की स्थिति torrent के मैन्युअल ठहराव/फिर से शुरू होने से प्रभावित नहीं होती है।</string>
     <string name="torrent_version">टोरेंट संस्करण</string>
     <string name="torrent_version_entries_hybrid">हाइब्रिड</string>

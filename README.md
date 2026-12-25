@@ -1,94 +1,65 @@
 <div align="center">
 
 <p><img src="fastlane/metadata/android/en-US/images/icon.png" width="150"></p>
-<h2><b>LibreTorrent</b></h2>
-<h4>Copylefted libre full-featured torrent client for Android.</h4>
-
-[<img alt="Get it on F-Droid" height="80" src="https://tachibanagenerallaboratories.github.io/images/badges/F-Droid/get-it-on.png">](https://f-droid.org/app/org.proninyaroslav.libretorrent)
-[<img alt="Get it on OpenAPK" height="80" src="https://www.openapk.net/images/openapk-badge.png">](https://www.openapk.net/libretorrent/org.proninyaroslav.libretorrent/)
-[<img alt="Get it on APKMirror" height="80" src="https://raw.githubusercontent.com/proninyaroslav/TachibanaGeneralLaboratories.github.io/master/images/badges/APKMirror/get-it-on-apkmirror.png">](https://www.apkmirror.com/apk/proninyaroslav/libretorrent)
-[<img alt="Get it on Google Play" height="80" src="https://play.google.com/intl/en_us/badges/images/generic/en_badge_web_generic.png">](https://play.google.com/store/apps/details?id=org.proninyaroslav.libretorrent)
-[<img alt="Get it on Aptoide" height="80" src="https://raw.githubusercontent.com/proninyaroslav/TachibanaGeneralLaboratories.github.io/master/images/badges/Aptoide/get-it-on-aptoide.png">](https://libretorrent.en.aptoide.com/app)
-[<img alt="Direct APK Download" height="80" src="https://tachibanagenerallaboratories.github.io/images/badges/Direct%20Download/direct-apk-download.png">](https://proninyaroslav.ru/mirror/libretorrent)
-
-> For direct download, you can verify the app with the SHA-256 fingerprint certificate: `B0:88:D4:72:A9:80:18:64:5C:DE:EF:8E:93:33:8D:58:B3:F2:38:92:18:7F:DF:63:F7:39:58:38:1E:27:E5:83`
-
-[![Hosted Weblate](https://hosted.weblate.org/widgets/libretorrent/-/svg-badge.svg)](https://hosted.weblate.org/engage/libretorrent/)
-[![Matrix Room](https://img.shields.io/matrix/libretorrent:matrix.org?label=Matrix%20Room)](https://matrix.to/#libretorrent:matrix.org)
-[![Chat - Telegram](https://img.shields.io/badge/chat-Telegram-blue.svg)](https://t.me/LibreTorrent)
-[<img alt="Coverity Scan Build Status" src="https://scan.coverity.com/projects/14421/badge.svg">](https://scan.coverity.com/projects/proninyaroslav-libretorrent)
+<h2><b>ZeroTor</b></h2>
+<h4>Fast download manager and torrent client for Android.</h4>
 
 </div>
 
-**Issues**: https://gitlab.com/proninyaroslav/libretorrent/issues
+ZeroTor is a fork of [LibreTorrent](https://github.com/proninyaroslav/libretorrent) by Yaroslav Pronin and its
+contributors. The torrent client is theirs. ZeroTor adds an HTTP downloader, a new look, and a way to
+use it from Aniyomi. It isn't affiliated with LibreTorrent, Aniyomi or 1DM.
 
-[Use, see, change and share](https://en.wikipedia.org/wiki/Free_software); [with all](https://en.wikipedia.org/wiki/Copyleft).
+## Downloader
 
+* **Up to 128 connections per file** (64 by default). It starts with 32 and adds more only while that helps.
+* **No waiting for slow connections.** Each connection takes pieces sized to its speed. When one runs
+  dry it takes over part of a slower one's work, and the last pieces are raced over several connections.
+* **Gets around per-connection throttling.** Connections that get slowed down after a fast start are
+  replaced with new ones.
+* **ISP shield.** Uses encrypted DNS, and splits the first packet of a TLS connection so that simple
+  filters can't read the site name in it. By default it only switches on when a direct connection fails.
+  Certificates are always checked. It is not a VPN: your provider still sees which addresses you connect to,
+  and it can't beat a cap on your whole line.
+* **HLS (`.m3u8`)**, including AES-128, saved as one file. Not supported: DASH, live streams, DRM, and
+  streams that keep the audio in a separate playlist.
+* Pause and resume, also after a restart. Wi-Fi only mode is respected.
 
----
+## Using it with Aniyomi
 
-## Screenshots
+Aniyomi and its forks only offer downloaders whose application ID is on a fixed list. The `aniyomi`
+build of ZeroTor therefore uses the ID of 1DM Lite (`idm.internet.download.manager.adm.lite`), so the
+two can't be installed side by side. Don't publish this build in app stores.
 
-<div align="center">
+1. Install the `aniyomi` build, open it, and allow access to all files.
+2. In Aniyomi: *Settings → Downloads*, turn on *Always use external downloader for anime* and pick **ZeroTor**
+   under *Downloader app preference*.
+3. Download an episode. ZeroTor saves it to Aniyomi's episode folder without asking.
 
-[<img src="art/screenshots/phone.png" width=160>](art/screenshots/phone.png)
-[<img src="art/screenshots/phone_dark.png" width=160>](art/screenshots/phone_dark.png)
-[<img src="art/screenshots/create_torrent.png" width=160>](art/screenshots/create_torrent.png)
-[<img src="art/screenshots/rss.png" width=160>](art/screenshots/rss.png)
-[<img src="art/screenshots/tablet.png" width=480>](art/screenshots/tablet.png)
+If ZeroTor can't tell which folder the episode belongs to, it opens a sheet with the link filled in.
 
-</div>
+## Torrents
 
-## 📋 Features
+Everything from LibreTorrent 4.1.1: BitTorrent 2.0 and WebTorrent, choosing and streaming files, RSS,
+scheduling, creating torrents, IP filters, proxies, Android TV. Connection limits are higher by default.
 
-**[Note for Android 12+]**: Google Play version doesn't have permission to access all files, use another version (F-Droid or direct APK).
+## Building
 
-* BitTorrent 2.0 and WebTorrent support
-* Select which files to download
-* Move files while downloading
-* Auto-move downloaded files to another folder or external drive
-* Stream files, with sequential downloads
-* Android TV
-* Material design, dark and black theme, and tablet UI
-* Customisable network, battery, and UI settings, etc.
-* 35+ translations
-* Scheduling
-* Auto-downloading, with Atom/RSS manager
-* Create torrents, with many and big files
-* HTTP\S and magnet links
-* DHT, PeX, encryption, LSD, UPnP, NAT*PMP, µTP
-* IP filtering (eMule dat and PeerGuardian)
-* Supports proxy for trackers and peers
-* Based on [libtorrent4j](https://github.com/aldenml/libtorrent4j)
-* And more
+Needs JDK 21 and the Android SDK (platform 36).
 
-## 🌍 Translations
+    ./gradlew testBaseDebugUnitTest      # tests
+    ./gradlew assembleBaseRelease        # normal build, app.zerotor
+    ./gradlew assembleAniyomiRelease     # build for Aniyomi
 
-Help translate the app at [Hosted Weblate](https://hosted.weblate.org/engage/libretorrent/)
+To sign releases, copy `key.properties.example` to `key.properties` and fill it in. Debug builds have
+another application ID, so Aniyomi doesn't list them.
 
-![languages](https://hosted.weblate.org/widgets/libretorrent/-/multi-auto.svg)
+## Credits
 
-## 💰 Donations
-
-The development is 100% funded by heroic people like you. If you have problems with payment or you want to donate in another way, contact me at `proninyaroslav@mail.ru`. Thank you!
-
- - **Bitcoin**: `12isaLkH8nZ4DkFguVFeYrGHqQi7EEgUrM `
- - **USDT TRC20**: `TK79fzUYwRtmANuLjk1Zzhz3hjTaFQbxfg`
- - **Monero**: `48j4Mo7J7t51EeBf35Lpdmehmi9chUwzSXxHrnjpRJ6fPQafPWvSCdFafw3rA5ZRWievfYEDToNso8VppbJf2RVH9cdZmHa`
- - **YooMoney (ЮMoney)**: `410011738561939`
- - **Patreon**: [patreon.com/YaroslavPronin](https://patreon.com/YaroslavPronin)
- - **Boosty**: [boosty.to/yaroslavpronin/donate](https://boosty.to/yaroslavpronin/donate)
- - **Amazon.com eGift Cards**: just choose your amount and type e-mail `proninyaroslav@mail.ru`
-in the gift card details [smile.amazon.com/gp/product/B004LLIKVU](https://smile.amazon.com/gp/product/B004LLIKVU)
- - **Liberapay**: [![liberapay](https://liberapay.com/assets/widgets/donate.svg)](https://liberapay.com/proninyaroslav/donate)
-
-## 🎉 Contributors
-
-Please see [CONTRIBUTING.md](CONTRIBUTING.md)
-
-#### Developers
-
-* [Yaroslav Pronin](https://gitlab.com/proninyaroslav)
+* [LibreTorrent](https://github.com/proninyaroslav/libretorrent), [contributors](CONTRIBUTING.md) and
+  [translators](https://hosted.weblate.org/engage/libretorrent/). To support its development, see the
+  donation links there.
+* [libtorrent4j](https://github.com/aldenml/libtorrent4j), [OkHttp](https://square.github.io/okhttp/)
 
 ## 🔒 Privacy Policy
 

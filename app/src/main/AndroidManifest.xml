@@ -56,10 +56,6 @@
             android:launchMode="singleTop"
             android:theme="@style/AppTheme">
 
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -121,6 +117,58 @@
                 <data android:pathPattern=".*\\.atom" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".ui.downloads.DownloaderActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/http_share_filter"
+            android:taskAffinity=""
+            android:theme="@style/SheetTheme"
+            android:windowSoftInputMode="adjustResize">
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+                <data android:mimeType="video/*" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/x-mpegURL" />
+                <data android:mimeType="application/vnd.apple.mpegurl" />
+                <data android:mimeType="application/vnd.android.package-archive" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
+        <!-- Aniyomi and its forks start external downloaders by this name. There is deliberately no
+             intent filter: since Android 13 an explicit intent has to match a filter if there is
+             one, and theirs doesn't. -->
+        <activity-alias
+            android:name="idm.internet.download.manager.Downloader"
+            android:exported="true"
+            android:targetActivity=".ui.downloads.DownloaderActivity" />
+
+        <service
+            android:name=".core.download.HttpDownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync|specialUse">
+
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Downloads files that the user has requested. Large files on slow networks may take longer than the 6 hours a day that a data sync service is limited to." />
+        </service>
 
         <activity
             android:name=".ui.errorreport.ErrorReportActivity"

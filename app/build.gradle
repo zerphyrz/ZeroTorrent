@@ -15,16 +15,16 @@ if (hasKeystoreProperties) {
 android {
     namespace = 'org.proninyaroslav.libretorrent'
     defaultConfig {
-        applicationId 'org.proninyaroslav.libretorrent'
+        applicationId 'app.zerotor'
         minSdkVersion 24
         targetSdkVersion 35
         compileSdkVersion 36
         // Version code format: 0000xx0
         // xx - version code
         // trailing zero - auto increment for split ABI
-        versionCode 9000350
+        versionCode 1000000
         // Version format: major.minor.[revision][-some_info]
-        versionName '4.1.1'
+        versionName '1.0.0'
         vectorDrawables.useSupportLibrary = true
 
         ndk {
@@ -59,6 +59,13 @@ android {
         }
         play {
             dimension "deploy"
+        }
+        // Aniyomi and its forks only offer downloaders whose application ID is on a fixed list, so
+        // this flavor takes one of these IDs. It can't be installed next to the app that the ID
+        // originally belongs to (1DM Lite). Don't publish it in app stores.
+        aniyomi {
+            dimension "deploy"
+            applicationId 'idm.internet.download.manager.adm.lite'
         }
     }
 
@@ -153,6 +160,8 @@ dependencies {
 
     /* Testing */
     testImplementation libs.junit
+    testImplementation libs.okhttp.mockwebserver
+    testImplementation libs.okhttp.tls
     androidTestImplementation libs.ext.junit
     androidTestImplementation libs.rules
     androidTestImplementation libs.room.testing
@@ -199,6 +208,10 @@ dependencies {
     implementation libs.libtorrent4j.android.arm64
     implementation libs.libtorrent4j.android.x86
     implementation libs.libtorrent4j.android.x86.x4
+
+    /* HTTP downloader */
+    implementation libs.okhttp
+    implementation libs.okhttp.dnsoverhttps
 
     /* Other */
     implementation libs.expandablelayout

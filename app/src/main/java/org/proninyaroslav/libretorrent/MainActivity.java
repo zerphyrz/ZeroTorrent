@@ -32,6 +32,9 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.core.content.pm.ShortcutInfoCompat;
+import androidx.core.content.pm.ShortcutManagerCompat;
+import androidx.core.graphics.drawable.IconCompat;
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
@@ -51,6 +54,11 @@ import org.proninyaroslav.libretorrent.ui.TvNavigation;
 import org.proninyaroslav.libretorrent.ui.base.ThemeActivity;
 import org.proninyaroslav.libretorrent.ui.home.HomeViewModel;
 
+import java.util.List;
+
+import io.reactivex.rxjava3.disposables.CompositeDisposable;
+import io.reactivex.rxjava3.schedulers.Schedulers;
+
 public class MainActivity extends ThemeActivity {
     private static final String TAG = MainActivity.class.getSimpleName();
 
@@ -60,6 +68,7 @@ public class MainActivity extends ThemeActivity {
     public static final String ACTION_OPEN_TORRENT_DETAILS = "org.proninyaroslav.libretorrent.ACTION_OPEN_TORRENT_DETAILS";
     public static final String KEY_TORRENT_ID = "torrent_id";
 
+    private final CompositeDisposable disposables = new CompositeDisposable();
     private NavController navController;
     private HomeViewModel viewModel;
     private PermissionManager permissionManager;
@@ -151,6 +160,7 @@ public class MainActivity extends ThemeActivity {
         }
 
         showManageAllFilesWarningDialog();
+        publishShortcuts();
 
         var fm = getSupportFragmentManager();
         var navHostFragment = (NavHostFragment) fm.findFragmentById(R.id.nav_host_fragment);
@@ -175,6 +185,38 @@ public class MainActivity extends ThemeActivity {
                 }
             }
         });
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+
+        if (viewModel != null) {
+            // The torrents tab isn't necessarily opened, but torrents have to run anyway
+            disposables.add(viewModel.observeNeedStartEngine()
+                    .subscribeOn(Schedulers.io())
+                    .filter((needStart) -> needStart)
+                    .subscribe((needStart) -> viewModel.startEngine()));
+        }
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        disposables.clear();
+    }
+
+    private void publishShortcuts() {
+        // Not a static resource, as that would have to name the application ID of each flavor
+        var intent = new Intent(this, MainActivity.class)
+                .setAction(ACTION_ADD_TORRENT_SHORTCUT)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        var shortcut = new ShortcutInfoCompat.Builder(this, "add_torrent")
+                .setShortLabel(getString(R.string.add_torrent_title))
+                .setIcon(IconCompat.createWithResource(this, R.drawable.shortcut_add))
+                .setIntent(intent)
+                .build();
+        ShortcutManagerCompat.setDynamicShortcuts(this, List.of(shortcut));
     }
 
     @Override
