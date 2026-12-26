@@ -1,3 +1,12 @@
+### ZeroTor 1.5.0 (2026-12-26)
+
+* Faster torrents. Connects over TCP first, because uTP slows itself down. uTP joins when a torrent finds few peers.
+* The processor and the Wi-Fi stay awake while a torrent is downloading, also when the screen is off
+* Keeps the peers that were found while loading a magnet link, instead of searching for them again
+* Adds a list of open trackers to new torrents to find more peers, except for private ones. It can be changed or
+  emptied under "Default trackers" in the settings.
+* The rings also show torrents: each one is a torrent, and fills up with its pieces
+
 ### ZeroTor 1.4.0 (2026-12-26)
 
 * YouTube playlists: from a link to the playlist, or to a video in it. Up to 1000 videos, or 50 of an endless mix.

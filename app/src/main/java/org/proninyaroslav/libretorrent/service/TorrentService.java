@@ -27,6 +27,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.os.Build;
+import android.net.wifi.WifiManager;
 import android.os.IBinder;
 import android.os.PowerManager;
 import android.text.format.DateUtils;
@@ -88,6 +89,8 @@ public class TorrentService extends Service {
     private TorrentEngine engine;
     private SettingsRepository pref;
     private PowerManager.WakeLock wakeLock;
+    private WifiManager.WifiLock wifiLock;
+    private boolean downloading;
     private final CompositeDisposable disposables = new CompositeDisposable();
     private final AtomicBoolean shuttingDown = new AtomicBoolean(false);
     private final AtomicBoolean shutDownNotifyShow = new AtomicBoolean(false);
@@ -130,12 +133,47 @@ public class TorrentService extends Service {
                 .subscribe(this::handleSettingsChanged));
 
         Utils.enableBootReceiverIfNeeded(getApplicationContext());
-        setKeepCpuAwake(pref.cpuDoNotSleep());
+        updateAwake();
 
         engine.doStart();
         engine.addListener(engineListener);
 
         startUpdateForegroundNotify();
+        subscribeAwake();
+    }
+
+    /* The speed collapses when the processor or the Wi-Fi goes to sleep with the screen */
+    private void subscribeAwake() {
+        disposables.add(stateProvider.observeInfoList()
+                .subscribeOn(Schedulers.io())
+                .map((state) -> state instanceof TorrentListState.Loaded loaded && loaded.list().stream()
+                        .anyMatch((info) -> info.stateCode == TorrentStateCode.DOWNLOADING
+                                || info.stateCode == TorrentStateCode.DOWNLOADING_METADATA))
+                .distinctUntilChanged()
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe((busy) -> {
+                            downloading = busy;
+                            updateAwake();
+                        },
+                        (t) -> Log.e(TAG, "Unable to observe downloads", t)));
+    }
+
+    private void updateAwake() {
+        setKeepCpuAwake(downloading || pref.cpuDoNotSleep());
+        setKeepWifiAwake(downloading);
+    }
+
+    private void setKeepWifiAwake(boolean enable) {
+        if (enable) {
+            if (wifiLock == null) {
+                var wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+                wifiLock = wm.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "ZeroTor:torrent");
+                wifiLock.setReferenceCounted(false);
+            }
+            wifiLock.acquire();
+        } else if (wifiLock != null && wifiLock.isHeld()) {
+            wifiLock.release();
+        }
     }
 
     private void setFilterAndSorting() {
@@ -169,7 +207,9 @@ public class TorrentService extends Service {
     private void stopService() {
         disposables.clear();
         engine.removeListener(engineListener);
+        downloading = false;
         setKeepCpuAwake(false);
+        setKeepWifiAwake(false);
 
         isAlreadyRunning.set(false);
         stopForeground(true);
@@ -275,7 +315,7 @@ public class TorrentService extends Service {
 
     private void handleSettingsChanged(String key) {
         if (key.equals(getString(R.string.pref_key_cpu_do_not_sleep))) {
-            setKeepCpuAwake(pref.cpuDoNotSleep());
+            updateAwake();
         } else if (key.equals(getString(R.string.pref_key_foreground_notify_status_filter)) ||
                 key.equals(getString(R.string.pref_key_foreground_notify_sorting))) {
             setFilterAndSorting();

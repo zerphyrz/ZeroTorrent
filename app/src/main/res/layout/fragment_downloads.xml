@@ -28,56 +28,9 @@
             app:menu="@menu/downloads"
             app:title="@string/http_downloads" />
 
-        <FrameLayout
-            android:layout_width="248dp"
-            android:layout_height="248dp"
-            android:layout_gravity="center_horizontal">
-
-            <org.proninyaroslav.libretorrent.ui.downloads.RingsView
-                android:id="@+id/rings"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:importantForAccessibility="no" />
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/speed"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFeatureSettings="tnum"
-                    android:includeFontPadding="false"
-                    android:textAppearance="?attr/textAppearanceHeadlineMedium"
-                    android:textStyle="bold"
-                    tools:text="48.2" />
-
-                <TextView
-                    android:id="@+id/speed_unit"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:includeFontPadding="false"
-                    android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    tools:text="MB/s" />
-            </LinearLayout>
-        </FrameLayout>
-
-        <TextView
-            android:id="@+id/summary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="24dp"
-            android:layout_marginTop="16dp"
-            android:layout_marginBottom="16dp"
-            android:gravity="center"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            tools:text="64 connections" />
+        <include
+            android:id="@+id/header"
+            layout="@layout/rings_header" />
 
             </LinearLayout>
         </com.google.android.material.appbar.AppBarLayout>

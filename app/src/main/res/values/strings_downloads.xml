@@ -77,6 +77,13 @@
         <item quantity="one">%1$d download</item>
         <item quantity="other">%1$d downloads</item>
     </plurals>
+    <string name="torrents_empty">Tap the plus button to add a magnet link or a .torrent file.</string>
+    <string name="torrents_connecting">Looking for peers…</string>
+    <string name="torrents_seeding">Seeding · ↑ %1$s</string>
+    <plurals name="torrents_peers">
+        <item quantity="one">%1$d peer · ↑ %2$s</item>
+        <item quantity="other">%1$d peers · ↑ %2$s</item>
+    </plurals>
     <plurals name="http_connections">
         <item quantity="one">%1$d connection</item>
         <item quantity="other">%1$d connections</item>

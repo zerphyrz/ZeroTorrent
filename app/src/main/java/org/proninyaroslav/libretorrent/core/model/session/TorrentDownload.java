@@ -111,6 +111,9 @@ public interface TorrentDownload
 
     boolean[] pieces();
 
+    /** @return what is there of the wanted pieces, see {@link PieceSpans} */
+    float[] pieceSpans();
+
     String makeMagnet(boolean includePriorities);
 
     void setSequentialDownload(boolean sequential);

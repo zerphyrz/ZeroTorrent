@@ -20,14 +20,16 @@
         tools:itemCount="3"
         tools:listitem="@layout/item_torrent_list" />
 
-    <org.proninyaroslav.libretorrent.ui.customviews.EmptyListPlaceholder
+    <TextView
         android:id="@+id/empty_view_torrent_list"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_marginBottom="?attr/actionBarSize"
-        app:icon="@drawable/ic_lists_24px"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:padding="24dp"
+        android:text="@string/torrents_empty"
+        android:textAppearance="?attr/textAppearanceBodyLarge"
+        android:textColor="?attr/colorOnSurfaceVariant"
         app:layout_behavior="@string/appbar_scrolling_view_behavior"
-        app:text="@string/torrent_list_empty"
         tools:visibility="gone" />
 
     <RelativeLayout
@@ -66,8 +68,17 @@
             android:layout_marginTop="@dimen/search_bar_top_margin"
             android:hint="@string/search"
             android:minWidth="@dimen/search_bar_max_width"
+            app:layout_scrollFlags="scroll|enterAlways"
             app:menu="@menu/home"
             app:navigationIcon="@drawable/ic_menu_24px" />
+
+        <include
+            android:id="@+id/header"
+            layout="@layout/rings_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            app:layout_scrollFlags="scroll" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <!-- Elevation needs to be greater than AppBarLayout's elevation;
@@ -78,7 +89,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:elevation="5dp"
-        android:fitsSystemWindows="true"
         android:visibility="gone">
 
         <com.google.android.material.appbar.MaterialToolbar

@@ -43,6 +43,9 @@ The browser stores its history, bookmarks, cookies and open tabs on the device. 
 
 The app downloads the ad filters from easylist.to, and new versions of yt-dlp from GitHub. If you choose to cut out sponsor segments, SponsorBlock (sponsor.ajay.app) is asked about the video.
 
+### Torrents
+To find peers, the app announces a torrent to its trackers, to the distributed hash table and, unless the torrent is private, to a list of open trackers. They see your IP address and which torrent it is, and so do the peers. You can empty the list under "Default trackers" in the settings.
+
 ### Browser extension
 The extension sees the addresses of what the pages in your browser load, to recognize downloads and videos. It keeps those of videos until you leave the page. When you download something, it passes the address, the page, the user agent and the cookies for that address to ZeroTor on the same device. It sends nothing to anyone else.
 

@@ -20,6 +20,7 @@
 package org.proninyaroslav.libretorrent.core.model.session;
 
 import android.net.Uri;
+import android.os.SystemClock;
 import android.text.TextUtils;
 import android.util.Log;
 
@@ -64,6 +65,7 @@ import org.libtorrent4j.swig.session_params;
 import org.libtorrent4j.swig.settings_pack;
 import org.libtorrent4j.swig.sha1_hash;
 import org.libtorrent4j.swig.string_vector;
+import org.libtorrent4j.swig.tcp_endpoint_vector;
 import org.libtorrent4j.swig.torrent_flags_t;
 import org.libtorrent4j.swig.torrent_handle;
 import org.proninyaroslav.libretorrent.core.exception.DecodeException;
@@ -71,12 +73,14 @@ import org.proninyaroslav.libretorrent.core.exception.TorrentAlreadyExistsExcept
 import org.proninyaroslav.libretorrent.core.exception.UnknownUriException;
 import org.proninyaroslav.libretorrent.core.model.AddTorrentParams;
 import org.proninyaroslav.libretorrent.core.model.TorrentEngineListener;
+import org.proninyaroslav.libretorrent.core.model.data.TorrentStateCode;
 import org.proninyaroslav.libretorrent.core.model.data.MagnetInfo;
 import org.proninyaroslav.libretorrent.core.model.data.Priority;
 import org.proninyaroslav.libretorrent.core.model.data.SessionStats;
 import org.proninyaroslav.libretorrent.core.model.data.entity.FastResume;
 import org.proninyaroslav.libretorrent.core.model.data.entity.Torrent;
 import org.proninyaroslav.libretorrent.core.model.data.metainfo.TorrentMetaInfo;
+import org.proninyaroslav.libretorrent.core.settings.DefaultTrackers;
 import org.proninyaroslav.libretorrent.core.settings.SessionSettings;
 import org.proninyaroslav.libretorrent.core.storage.TorrentRepository;
 import org.proninyaroslav.libretorrent.core.system.FileDescriptorWrapper;
@@ -137,6 +141,7 @@ public class TorrentSessionImpl extends SessionManager
     private static final String PEER_FINGERPRINT = "ZO"; /* called peer id */
     private static final String USER_AGENT = "ZeroTor/%s";
 
+    private final UtpPolicy utpPolicy = new UtpPolicy();
     private final InnerListener innerListener;
     private final ConcurrentLinkedQueue<TorrentEngineListener> listeners = new ConcurrentLinkedQueue<>();
     private SessionSettings settings = new SessionSettings();
@@ -147,6 +152,8 @@ public class TorrentSessionImpl extends SessionManager
     /* Wait list for non added magnets */
     private final HashSet<String> magnets = new HashSet<>();
     private final ConcurrentHashMap<String, byte[]> loadedMagnets = new ConcurrentHashMap<>();
+    /* Found while loading the magnet, so that the download doesn't have to search again */
+    private final ConcurrentHashMap<String, tcp_endpoint_vector> magnetPeers = new ConcurrentHashMap<>();
     private final ArrayList<String> addTorrentsList = new ArrayList<>();
     private final ReentrantLock syncMagnet = new ReentrantLock();
     private final CompositeDisposable disposables = new CompositeDisposable();
@@ -318,6 +325,8 @@ public class TorrentSessionImpl extends SessionManager
             return;
 
         cancelFetchMagnet(id);
+        if (utpPolicy.restart())
+            applyUtp();
 
         Torrent torrent = repo.getTorrentById(id);
         if (torrent == null)
@@ -975,6 +984,7 @@ public class TorrentSessionImpl extends SessionManager
         parseIpFilterThread = null;
         magnets.clear();
         loadedMagnets.clear();
+        magnetPeers.clear();
         removeListener(torrentTaskListener);
         removeListener(innerListener);
     }
@@ -1100,6 +1110,9 @@ public class TorrentSessionImpl extends SessionManager
             return;
         }
 
+        var peers = new tcp_endpoint_vector(alert.params().swig().getPeers());
+        if (!peers.isEmpty())
+            magnetPeers.put(hash, peers);
         byte_vector bytes = libtorrent.write_torrent_file_buf_ex(alert.params().swig());
         loadedMagnets.put(hash, Vectors.byte_vector2bytes(bytes));
         remove(th, SessionHandle.DELETE_FILES);
@@ -1108,9 +1121,34 @@ public class TorrentSessionImpl extends SessionManager
                 listener.onMagnetLoaded(hash, loadedMagnets.get(hash)));
     }
 
+    private void updateUtp() {
+        int minPeers = -1;
+        for (TorrentDownload task : torrentTasks.values()) {
+            var state = task.getStateCode();
+            if (state == TorrentStateCode.DOWNLOADING || state == TorrentStateCode.DOWNLOADING_METADATA) {
+                int peers = task.getConnectedPeers();
+                minPeers = minPeers < 0 ? peers : Math.min(minPeers, peers);
+            }
+        }
+        if (!magnets.isEmpty()) {
+            minPeers = 0;
+        }
+        if (utpPolicy.update(SystemClock.elapsedRealtime(), minPeers))
+            applyUtp();
+    }
+
+    private void applyUtp() {
+        var sp = new SettingsPack();
+        sp.setBoolean(settings_pack.bool_types.enable_outgoing_utp.swigValue(),
+                settings.utpEnabled && utpPolicy.isAllowed());
+        applySettings(sp);
+    }
+
     private void handleStats() {
         if (operationNotAllowed())
             return;
+
+        updateUtp();
 
         notifyListeners((listener) -> listener.onSessionStats(
                 new SessionStats(dhtNodes(),
@@ -1208,7 +1246,8 @@ public class TorrentSessionImpl extends SessionManager
         sp.setEnableDht(settings.dhtEnabled && !killSwitch);
         sp.setBoolean(settings_pack.bool_types.enable_lsd.swigValue(), settings.lsdEnabled && !killSwitch);
         sp.setBoolean(settings_pack.bool_types.enable_incoming_utp.swigValue(), settings.utpEnabled);
-        sp.setBoolean(settings_pack.bool_types.enable_outgoing_utp.swigValue(), settings.utpEnabled);
+        sp.setBoolean(settings_pack.bool_types.enable_outgoing_utp.swigValue(),
+                settings.utpEnabled && utpPolicy.isAllowed());
         sp.setBoolean(settings_pack.bool_types.enable_upnp.swigValue(), settings.upnpEnabled && !killSwitch);
         sp.setBoolean(settings_pack.bool_types.enable_natpmp.swigValue(), settings.natPmpEnabled && !killSwitch);
         var encryptModeOutcoming = convertEncryptMode(settings.encryptModeOutcoming);
@@ -1234,10 +1273,18 @@ public class TorrentSessionImpl extends SessionManager
         sp.setInteger(settings_pack.int_types.connection_speed.swigValue(), 100);
         sp.setInteger(settings_pack.int_types.torrent_connect_boost.swigValue(), 80);
         sp.setInteger(settings_pack.int_types.peer_connect_timeout.swigValue(), 7);
+        // Try the other protocol soon if the first one didn't get through
+        sp.setInteger(settings_pack.int_types.min_reconnect_time.swigValue(), 20);
         // Keep enough requests in flight to fill fast links with a high latency
         sp.setInteger(settings_pack.int_types.max_out_request_queue.swigValue(), 1500);
         sp.setInteger(settings_pack.int_types.request_queue_time.swigValue(), 5);
         sp.setInteger(settings_pack.int_types.whole_pieces_threshold.swigValue(), 30);
+        // Don't slow down TCP in favor of uTP
+        sp.setInteger(settings_pack.int_types.mixed_mode_algorithm.swigValue(),
+                settings_pack.bandwidth_mixed_algo_t.prefer_tcp.swigValue());
+        // All peers have to wait when this much is still to be written. The default of 1 MiB
+        // is reached at once when the storage is busy.
+        sp.setInteger(settings_pack.int_types.max_queued_disk_bytes.swigValue(), 16 * 1024 * 1024);
         // Encrypt the whole stream, not only the handshake, where the peer supports it.
         // Traffic shapers recognize plain BitTorrent.
         sp.setBoolean(settings_pack.bool_types.prefer_rc4.swigValue(), true);
@@ -1518,6 +1565,10 @@ public class TorrentSessionImpl extends SessionManager
             torrent_handle existing = swig().find_torrent(infoHash);
             if (existing != null && existing.is_valid())
                 return; /* Found a download with the same hash */
+
+            var peers = magnetPeers.remove(infoHash.to_hex());
+            if (peers != null)
+                p.setPeers(peers);
         }
 
         if (saveDir != null)
@@ -1692,13 +1743,23 @@ public class TorrentSessionImpl extends SessionManager
     }
 
     private void addDefaultTrackers(add_torrent_params p) {
-        String[] defaultTrackers = getSettings().defaultTrackersList;
-        if (defaultTrackers != null && defaultTrackers.length > 0) {
+        // Private torrents must only be announced to their own trackers
+        var ti = p.ti_ptr();
+        if (ti != null && ti.is_valid() && ti.priv())
+            return;
+
+        var defaultTrackers = Arrays.stream(getSettings().defaultTrackersList)
+                .map(String::trim)
+                .filter((url) -> !url.isEmpty())
+                // Anonymous torrents must not reach the usual network by themselves
+                .filter((url) -> !settings.i2pEnabled || !DefaultTrackers.LIST.contains(url))
+                .toList();
+        if (!defaultTrackers.isEmpty()) {
             string_vector v = p.getTrackers();
             if (v == null) {
                 v = new string_vector();
             }
-            v.addAll(Arrays.asList(defaultTrackers));
+            v.addAll(defaultTrackers);
             p.setTrackers(v);
         }
     }

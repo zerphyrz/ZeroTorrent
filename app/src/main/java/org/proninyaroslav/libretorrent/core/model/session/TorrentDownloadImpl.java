@@ -951,6 +951,19 @@ class TorrentDownloadImpl implements TorrentDownload {
     }
 
     @Override
+    public float[] pieceSpans() {
+        if (operationNotAllowed())
+            return new float[0];
+
+        var priorities = th.piecePriorities();
+        var wanted = new boolean[priorities.length];
+        for (int i = 0; i < priorities.length; i++)
+            wanted[i] = priorities[i] != org.libtorrent4j.Priority.IGNORE;
+
+        return PieceSpans.of(pieces(), wanted);
+    }
+
+    @Override
     public String makeMagnet(boolean includePriorities) {
         if (operationNotAllowed())
             return null;

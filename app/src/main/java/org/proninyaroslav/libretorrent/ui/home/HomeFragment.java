@@ -51,6 +51,7 @@ import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.AbstractListDetailFragment;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.preference.PreferenceManager;
+import androidx.core.util.Pair;
 import androidx.recyclerview.selection.MutableSelection;
 import androidx.recyclerview.selection.SelectionPredicates;
 import androidx.recyclerview.selection.SelectionTracker;
@@ -85,6 +86,7 @@ import org.proninyaroslav.libretorrent.ui.NavBarFragmentDirections;
 import org.proninyaroslav.libretorrent.ui.detailtorrent.BlankFragmentDirections;
 import org.proninyaroslav.libretorrent.ui.detailtorrent.TorrentDetailsFragmentArgs;
 import org.proninyaroslav.libretorrent.ui.detailtorrent.TorrentDetailsFragmentDirections;
+import org.proninyaroslav.libretorrent.ui.downloads.RingsHeader;
 import org.proninyaroslav.libretorrent.ui.filemanager.FileManagerConfig;
 import org.proninyaroslav.libretorrent.ui.filemanager.FileManagerFragment;
 import org.proninyaroslav.libretorrent.ui.home.drawer.model.DrawerDateAddedFilter;
@@ -160,6 +162,8 @@ public class HomeFragment extends AbstractListDetailFragment {
         } else {
             Utils.applyWindowInsets(binding.torrentList, WindowInsetsSide.LEFT | WindowInsetsSide.RIGHT);
         }
+        // Only the top, because the rings are right below
+        Utils.applyWindowInsets(binding.contextualAppBarContainer, WindowInsetsSide.TOP);
         if (navBarFragment != null) {
             Utils.applyWindowInsets(navBarFragment.getNavigationView(), drawerBinding.getRoot());
         }
@@ -597,28 +601,45 @@ public class HomeFragment extends AbstractListDetailFragment {
                 .subscribeOn(Schedulers.io())
                 .flatMapSingle((state) -> {
                     if (state instanceof TorrentListState.Initial) {
-                        return Single.just((TorrentListItemState) new TorrentListItemState.Initial());
+                        return Single.just(Pair.create(
+                                (TorrentListItemState) new TorrentListItemState.Initial(), (TorrentRings) null));
                     } else if (state instanceof TorrentListState.Loaded loaded) {
+                        var rings = viewModel.getRings(loaded.list());
                         return Flowable.fromIterable(loaded.list())
                                 .filter(viewModel.getFilter())
                                 .map(TorrentListItem::new)
                                 .sorted(viewModel.getSorting())
                                 .toList()
-                                .map(TorrentListItemState.Loaded::new);
+                                .map((list) -> Pair.create(
+                                        (TorrentListItemState) new TorrentListItemState.Loaded(list), rings));
                     }
                     throw new IllegalStateException("Unknown state: " + state);
                 })
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe((state) -> {
+                .subscribe((pair) -> {
+                            var state = pair.first;
                             if (state instanceof TorrentListItemState.Initial) {
                                 binding.torrentList.setLoading(true);
                             } else if (state instanceof TorrentListItemState.Loaded loaded) {
                                 binding.torrentList.setLoading(false);
                                 adapter.submitList(loaded.list());
+                                showRings(pair.second);
                             }
                         },
                         (Throwable t) -> Log.e(TAG, "Getting torrent info list error: " +
                                 Log.getStackTraceString(t)));
+    }
+
+    private void showRings(TorrentRings rings) {
+        var upload = getString(R.string.http_speed, Formatter.formatShortFileSize(activity, rings.uploadSpeed()));
+        String summary;
+        if (rings.downloading() > 0) {
+            summary = rings.peers() == 0 ? getString(R.string.torrents_connecting)
+                    : getResources().getQuantityString(R.plurals.torrents_peers, rings.peers(), rings.peers(), upload);
+        } else {
+            summary = rings.seeding() > 0 ? getString(R.string.torrents_seeding, upload) : getString(R.string.http_idle);
+        }
+        RingsHeader.show(binding.header, rings.rings(), rings.downloadSpeed(), summary);
     }
 
     private void subscribeSearchList() {

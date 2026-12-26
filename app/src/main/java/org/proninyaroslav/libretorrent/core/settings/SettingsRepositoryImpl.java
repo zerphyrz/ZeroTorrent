@@ -82,7 +82,7 @@ public class SettingsRepositoryImpl implements SettingsRepository {
         static final int customBatteryControlValue = Utils.getDefaultBatteryLowLevel();
         static final boolean unmeteredConnectionsOnly = false;
         static final boolean enableRoaming = true;
-        static final String defaultTrackersList = "";
+        static final String defaultTrackersList = String.join("\n", DefaultTrackers.LIST);
         /* Network settings */
         static final int portRangeFirst = SessionSettings.DEFAULT_PORT_RANGE_FIRST;
         static final int portRangeSecond = SessionSettings.DEFAULT_PORT_RANGE_SECOND;

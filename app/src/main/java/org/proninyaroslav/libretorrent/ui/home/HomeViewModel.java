@@ -105,6 +105,12 @@ public class HomeViewModel extends AndroidViewModel {
         return stateProvider.observeInfoList();
     }
 
+    /* Do not run in the UI thread */
+
+    public TorrentRings getRings(@NonNull List<TorrentInfo> torrents) {
+        return TorrentRings.of(torrents, engine::getPieceSpans);
+    }
+
     public Single<List<TorrentInfo>> getAllTorrentsInfoSingle() {
         return stateProvider.getInfoListSingle();
     }

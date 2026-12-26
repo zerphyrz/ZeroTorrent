@@ -636,6 +636,12 @@ public class TorrentEngine {
         return task.pieces();
     }
 
+    public float[] getPieceSpans(@NonNull String id) {
+        TorrentDownload task = isRunning() ? session.getTask(id) : null;
+
+        return task == null ? new float[0] : task.pieceSpans();
+    }
+
     public void pauseAll() {
         disposables.add(Completable.fromRunnable(() -> {
                     if (isRunning())

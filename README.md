@@ -86,7 +86,8 @@ If ZeroTor can't tell which folder the episode belongs to, it opens a sheet with
 ## Torrents
 
 Everything from LibreTorrent 4.1.1: BitTorrent 2.0 and WebTorrent, choosing and streaming files, RSS,
-scheduling, creating torrents, IP filters, proxies, Android TV. Connection limits are higher by default.
+scheduling, creating torrents, IP filters, proxies, Android TV. Connection limits are higher by default,
+TCP goes before uTP, and open trackers are added to torrents that aren't private.
 
 ## Building
 

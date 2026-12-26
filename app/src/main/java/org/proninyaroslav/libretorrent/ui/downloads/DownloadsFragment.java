@@ -120,20 +120,11 @@ public class DownloadsFragment extends Fragment implements DownloadsAdapter.List
                 waiting++;
             }
         }
-        binding.rings.setRings(rings);
-        boolean busy = running > 0;
-        binding.speed.setVisibility(busy ? View.VISIBLE : View.GONE);
-        binding.speedUnit.setVisibility(busy ? View.VISIBLE : View.GONE);
-        if (busy) {
-            var text = DownloadText.speed(requireContext(), speed);
-            binding.speed.setText(text[0]);
-            binding.speedUnit.setText(text[1]);
-            binding.summary.setText(getResources().getQuantityString(
-                    shielded ? R.plurals.http_connections_shielded : R.plurals.http_connections,
-                    connections, connections));
-        } else {
-            binding.summary.setText(waiting > 0 ? R.string.http_state_waiting : R.string.http_idle);
-        }
+        var summary = running > 0
+                ? getResources().getQuantityString(
+                shielded ? R.plurals.http_connections_shielded : R.plurals.http_connections, connections, connections)
+                : getString(waiting > 0 ? R.string.http_state_waiting : R.string.http_idle);
+        RingsHeader.show(binding.header, rings, speed, summary);
     }
 
     @Override
