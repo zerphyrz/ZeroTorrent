@@ -1,3 +1,11 @@
+### ZeroTor 1.3.0 (2026-12-26)
+
+* YouTube videos are first looked up with one small request, without the web page and its JavaScript. The usual way
+  follows if that doesn't work.
+* Loads yt-dlp in advance and keeps it ready between the steps
+* Tap the folder to choose another one, also for videos
+* The sign-in from the browser is used by default where it is needed, also for YouTube. The switch is remembered.
+
 ### ZeroTor 1.2.0 (2026-12-26)
 
 * Browser extension that sends downloads and videos from Quetta and other Chromium browsers to ZeroTor

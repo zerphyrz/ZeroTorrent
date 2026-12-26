@@ -27,6 +27,7 @@ public class HttpDownloadPrefs {
     private static final String KEY_VIDEO_HEIGHT = "video_height";
     private static final String KEY_VIDEO_AUDIO_FORMAT = "video_audio_format";
     private static final String KEY_VIDEO_METADATA = "video_metadata";
+    private static final String KEY_VIDEO_COOKIES = "video_cookies";
     private static final String KEY_VIDEO_SUBTITLES = "video_subtitles";
     private static final String KEY_VIDEO_SPONSORS = "video_sponsors";
 
@@ -113,6 +114,15 @@ public class HttpDownloadPrefs {
 
     public boolean videoMetadata() {
         return pref.getBoolean(KEY_VIDEO_METADATA, true);
+    }
+
+    /** Whether to use the sign-in from the browser. */
+    public boolean videoCookies() {
+        return pref.getBoolean(KEY_VIDEO_COOKIES, true);
+    }
+
+    public void videoCookies(boolean use) {
+        pref.edit().putBoolean(KEY_VIDEO_COOKIES, use).apply();
     }
 
     public boolean videoSubtitles() {

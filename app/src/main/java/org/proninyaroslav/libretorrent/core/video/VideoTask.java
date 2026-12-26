@@ -85,6 +85,8 @@ public class VideoTask implements DownloadTask {
     /** Sizes of the streams, -1 if unknown. */
     private volatile long[] sizes = {};
     private volatile int current;
+    /** Whether this run has read the page itself in the usual way, so that trying it again is useless. */
+    private boolean thorough;
     /** Progress as reported by yt-dlp. */
     private volatile FetchProgress reported;
 
@@ -145,15 +147,20 @@ public class VideoTask implements DownloadTask {
                 }
             }
             YtDlp.prepare(context);
-            boolean fresh = !hasInfo();
-            JsonObject info = fresh ? readPage(true) : readInfo();
+            JsonObject info = hasInfo() ? readInfo() : readPage(true, true);
+            File result;
             try {
-                fetchStreams(info, fresh);
+                fetchStreams(info);
+                result = process();
             } catch (ExpiredException e) {
-                info = readPage(false);
-                fetchStreams(info, true);
+                result = startOver();
+            } catch (FetchException e) {
+                if (cancelled || thorough || e.reason != FetchException.Reason.EXTRACTOR) {
+                    throw e;
+                }
+                Log.w(TAG, "Looking at the page again", e);
+                result = startOver();
             }
-            var result = process();
             if (cancelled || result == null) {
                 return null;
             }
@@ -174,6 +181,11 @@ public class VideoTask implements DownloadTask {
         }
     }
 
+    private File startOver() throws IOException, InterruptedException {
+        fetchStreams(readPage(false, false));
+        return process();
+    }
+
     @Override
     public void cancel() {
         cancelled = true;
@@ -189,8 +201,16 @@ public class VideoTask implements DownloadTask {
     }
 
     private List<String> commonArguments() {
+        return commonArguments(false);
+    }
+
+    private List<String> commonArguments(boolean quick) {
         var args = new ArrayList<>(List.of("--no-playlist", "--no-warnings", "--no-mtime",
                 "--socket-timeout", "20", "--retries", "10", "--fragment-retries", "10"));
+        if (quick) {
+            args.addAll(QuickLookup.arguments());
+            return args;
+        }
         var cookies = new File(workDir, COOKIES_FILE);
         if (cookies.isFile()) {
             args.add("--cookies");
@@ -217,14 +237,27 @@ public class VideoTask implements DownloadTask {
     }
 
     /** Lets yt-dlp choose the streams. */
-    private JsonObject readPage(boolean usePage) throws IOException, InterruptedException {
+    private JsonObject readPage(boolean usePage, boolean mayBeQuick) throws IOException, InterruptedException {
         phase = FetchProgress.Phase.PREPARING;
         var page = new File(workDir, PAGE_FILE);
-        var args = commonArguments();
+        usePage = usePage && page.isFile();
+        if (mayBeQuick && !usePage && QuickLookup.isPossible(url)
+                && !String.valueOf(options.extraArguments).contains("youtube")) {
+            try {
+                return readPage(page, false, true);
+            } catch (FetchException e) {
+                Log.w(TAG, "Quick lookup failed", e);
+            }
+        }
+        return readPage(page, usePage, false);
+    }
+
+    private JsonObject readPage(File page, boolean usePage, boolean quick) throws IOException, InterruptedException {
+        var args = commonArguments(quick);
         args.addAll(options.selection());
         args.addAll(VideoOptions.split(options.extraArguments));
         args.add("--dump-single-json");
-        if (usePage && page.isFile()) {
+        if (usePage) {
             args.add("--load-info-json");
             args.add(page.getPath());
         } else {
@@ -232,12 +265,13 @@ public class VideoTask implements DownloadTask {
             args.add(url);
         }
         var json = YtDlp.run(args, id, null);
+        thorough = !usePage && !quick;
         page.delete();
         write(new File(workDir, INFO_FILE), json);
         return readInfo();
     }
 
-    private void fetchStreams(JsonObject info, boolean fresh) throws IOException {
+    private void fetchStreams(JsonObject info) throws IOException {
         var title = VideoInfo.text(info, "title", null);
         if (name == null) {
             name = title;
@@ -258,12 +292,12 @@ public class VideoTask implements DownloadTask {
         }
         for (int i = 0; i < streams.size() && !cancelled; i++) {
             current = i;
-            fetchStream(streams.get(i), single, i, fresh);
+            fetchStream(streams.get(i), single, i);
         }
         fetcher = null;
     }
 
-    private void fetchStream(JsonObject stream, boolean single, int index, boolean fresh) throws IOException {
+    private void fetchStream(JsonObject stream, boolean single, int index) throws IOException {
         var formatId = VideoInfo.text(stream, "format_id", "");
         var ext = VideoInfo.text(stream, "ext", "");
         var link = VideoInfo.text(stream, "url", "");
@@ -292,7 +326,7 @@ public class VideoTask implements DownloadTask {
             if (e.reason == FetchException.Reason.NO_PROGRESS || e.reason == FetchException.Reason.STORAGE) {
                 throw e;
             }
-            if (!fresh && e.reason == FetchException.Reason.HTTP_STATUS) {
+            if (!thorough && e.reason == FetchException.Reason.HTTP_STATUS) {
                 throw new ExpiredException(e);
             }
             // yt-dlp knows more tricks

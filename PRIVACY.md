@@ -39,7 +39,7 @@ The developer doesn't collect personally identifiable data. Only except when you
 When the ISP shield of the downloader is active, the names of the servers that you download from are looked up with the public DNS services of Cloudflare (1.1.1.1) and Google (8.8.8.8), over an encrypted connection. Their privacy policies apply to these requests. You can turn the shield off in the downloader settings.
 
 ### Browser and videos
-The browser stores its history, bookmarks, cookies and open tabs on the device. You can clear them in its menu. What you type into the address bar and isn't an address is sent to the search engine DuckDuckGo. To download a video, the app contacts the site it is on. Cookies from the browser are only used for that if you turn it on in the dialog, or if you opened the dialog from the browser on a site other than YouTube, where it is on by default.
+The browser stores its history, bookmarks, cookies and open tabs on the device. You can clear them in its menu. What you type into the address bar and isn't an address is sent to the search engine DuckDuckGo. To download a video, the app contacts the site it is on. Cookies that the browser has for the site are used for that, unless you turn it off in the dialog. For YouTube, the app first tries it without cookies.
 
 The app downloads the ad filters from easylist.to, and new versions of yt-dlp from GitHub. If you choose to cut out sponsor segments, SponsorBlock (sponsor.ajay.app) is asked about the video.
 

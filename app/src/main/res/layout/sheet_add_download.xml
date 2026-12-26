@@ -54,14 +54,20 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
+            app:endIconContentDescription="@string/http_folder"
+            app:endIconDrawable="@drawable/ic_folder_open_24px"
+            app:endIconMode="custom"
             android:hint="@string/http_folder">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/folder"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="textNoSuggestions|textMultiLine"
-                android:maxLines="3" />
+                android:cursorVisible="false"
+                android:focusable="false"
+                android:inputType="none"
+                android:maxLines="3"
+                android:singleLine="false" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <LinearLayout

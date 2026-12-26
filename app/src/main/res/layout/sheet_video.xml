@@ -133,6 +133,27 @@
                     android:saveEnabled="false" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/folder_layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                app:endIconContentDescription="@string/http_folder"
+                app:endIconDrawable="@drawable/ic_folder_open_24px"
+                app:endIconMode="custom"
+                android:hint="@string/http_folder">
+    
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/folder"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:cursorVisible="false"
+                    android:focusable="false"
+                    android:inputType="none"
+                    android:maxLines="3"
+                    android:singleLine="false" />
+            </com.google.android.material.textfield.TextInputLayout>
+
             <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/subtitles"
                 android:layout_width="match_parent"

@@ -21,7 +21,6 @@ import androidx.preference.PreferenceManager;
 import com.yausername.ffmpeg.FFmpeg;
 import com.yausername.youtubedl_android.YoutubeDL;
 import com.yausername.youtubedl_android.YoutubeDLException;
-import com.yausername.youtubedl_android.YoutubeDLRequest;
 
 import org.proninyaroslav.libretorrent.R;
 import org.proninyaroslav.libretorrent.core.download.HttpDownloadPrefs;
@@ -31,10 +30,16 @@ import org.proninyaroslav.libretorrent.core.fetch.HttpStack;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.BufferedReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Comparator;
-import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -45,7 +50,6 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
-import kotlin.Unit;
 
 /** Runs yt-dlp, which is a Python program, together with ffmpeg. */
 public final class YtDlp {
@@ -77,6 +81,7 @@ public final class YtDlp {
     /** Null until this process has written it, so that it is never one of an older version of the app. */
     private static File pluginWritten;
     private static volatile Context app;
+    private static final Map<String, Run> RUNNING = new ConcurrentHashMap<>();
 
     private YtDlp() {
     }
@@ -112,7 +117,7 @@ public final class YtDlp {
     }
 
     /** Lets yt-dlp use the WebView. Without it, QuickJS does the work. */
-    private static void addJavaScript(Context context, YoutubeDLRequest request) {
+    private static void addJavaScript(Context context, List<String> args) {
         var socket = WebViewJs.start(context);
         if (socket == null) {
             return;
@@ -146,9 +151,8 @@ public final class YtDlp {
             return;
         }
         trimCache(context);
-        request.addOption("--plugin-dirs", plugins.getPath());
-        request.addOption("--extractor-args", "youtubejsc-zerotor:socket=" + socket);
-        request.addOption("--cache-dir", cache(context).getPath());
+        args.addAll(List.of("--plugin-dirs", plugins.getPath(),
+                "--extractor-args", "youtubejsc-zerotor:socket=" + socket));
     }
 
     /** Unpacks the programs on first use, which takes some seconds. Doesn't need the network. */
@@ -189,6 +193,7 @@ public final class YtDlp {
             if (stagedVersion.equals(BUNDLED)) {
                 YtDlpPackage.unpack(context.getResources().openRawResource(R.raw.ytdlp), staged);
             }
+            Python.discard();
             YtDlpPackage.delete(program);
             var parent = program.getParentFile();
             if (!parent.isDirectory() && !parent.mkdirs() || !staged.renameTo(program)) {
@@ -279,45 +284,159 @@ public final class YtDlp {
     @NonNull
     static String run(@NonNull List<String> args, @NonNull String id, @Nullable Consumer<String> onLine,
                       boolean impatient) throws IOException, InterruptedException {
-        var request = new YoutubeDLRequest(Collections.<String>emptyList());
-        request.addCommands(args);
-        addJavaScript(app, request);
         var lock = IN_USE.readLock();
         lock.lockInterruptibly();
+        var run = new Run();
         var expired = new AtomicBoolean();
         var last = new AtomicReference<>("");
         var deadline = new AtomicLong(System.nanoTime() + START_TIMEOUT);
         var watchdog = !impatient ? null : YtDlpPackage.TIMER.scheduleWithFixedDelay(() -> {
             if (System.nanoTime() - deadline.get() > 0 && expired.compareAndSet(false, true)) {
-                stop(id);
+                run.stop();
             }
         }, 1, 1, TimeUnit.SECONDS);
+        RUNNING.put(id, run);
         try {
-            return YoutubeDL.getInstance().execute(request, id, false,
-                    onLine == null ? null : (progress, eta, line) -> {
-                        if (!line.startsWith("{")) {
-                            last.set(line);
-                            deadline.set(System.nanoTime()
-                                    + (line.contains("JS challenge") ? SCRIPT_TIMEOUT : STEP_TIMEOUT));
-                            onLine.accept(line);
-                        }
-                        return Unit.INSTANCE;
-                    }).getOut();
-        } catch (YoutubeDL.CanceledException | YoutubeDLException e) {
+            var command = baseArguments(app);
+            command.addAll(args);
+            var process = Python.run(setup(app), command);
+            run.start(process);
+            var errors = new StringBuffer();
+            var errorReader = new Thread(() -> {
+                try {
+                    read(process.getErrorStream(), line -> errors.append(line).append('\n'));
+                } catch (IOException e) {
+                    // Stopped
+                }
+            }, "yt-dlp-errors");
+            errorReader.start();
+            var output = new StringBuilder();
+            int code;
+            try {
+                read(process.getInputStream(), line -> {
+                    output.append(line).append('\n');
+                    if (onLine != null && !line.isEmpty() && !line.startsWith("{")) {
+                        last.set(line);
+                        deadline.set(System.nanoTime()
+                                + (line.contains("JS challenge") ? SCRIPT_TIMEOUT : STEP_TIMEOUT));
+                        onLine.accept(line);
+                    }
+                });
+                errorReader.join();
+                code = process.waitFor();
+            } catch (IOException e) {
+                // Reading fails if it was stopped meanwhile
+                code = -1;
+            } catch (InterruptedException e) {
+                run.stop();
+                throw e;
+            }
             if (expired.get()) {
                 throw new IOException(last.get().isEmpty() ? "yt-dlp took too long to start."
-                        : "yt-dlp got no answer. Last step: " + last.get(), e);
+                        : "yt-dlp got no answer. Last step: " + last.get());
             }
-            if (e instanceof YoutubeDLException failure) {
-                throw failure(failure);
+            if (run.stopped) {
+                throw new InterruptedException();
             }
-            throw new InterruptedException();
+            if (code != 0) {
+                throw failure(errors.toString());
+            }
+            return output.toString();
         } finally {
+            RUNNING.remove(id, run);
+            run.close();
             if (watchdog != null) {
                 watchdog.cancel(false);
             }
+            if (!run.stopped) {
+                // Most often, there is another step
+                Python.warm(setup(app));
+            }
             lock.unlock();
         }
+    }
+
+    private static void read(InputStream stream, Consumer<String> onLine) throws IOException {
+        try (var reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+            for (var line = reader.readLine(); line != null; line = reader.readLine()) {
+                onLine.accept(line);
+            }
+        }
+    }
+
+    private static final class Run {
+        private Process process;
+        private volatile boolean stopped;
+
+        private synchronized void start(Process process) {
+            this.process = process;
+            if (stopped) {
+                Python.stop(process);
+            }
+        }
+
+        /** Ends anything left over, and releases the pipes. */
+        private synchronized void close() {
+            if (process != null) {
+                Python.stop(process);
+            }
+        }
+
+        private synchronized void stop() {
+            stopped = true;
+            if (process != null) {
+                Python.stop(process);
+            }
+        }
+    }
+
+    /** The same environment as in the library, which has no way to keep a process ready. */
+    private static Python.Setup setup(Context context) {
+        var packages = new File(root(context), "packages");
+        var python = new File(packages, "python/usr").getPath();
+        var binaries = context.getApplicationInfo().nativeLibraryDir;
+        return new Python.Setup(new File(binaries, "libpython.so").getPath(), program(context).getPath(), Map.of(
+                "LD_LIBRARY_PATH", python + "/lib:" + new File(packages, "ffmpeg/usr/lib"),
+                "SSL_CERT_FILE", python + "/etc/tls/cert.pem",
+                "PATH", System.getenv("PATH") + ":" + binaries,
+                "PYTHONHOME", python,
+                "PYTHONIOENCODING", "utf-8",
+                "HOME", python,
+                "TMPDIR", context.getCacheDir().getPath()));
+    }
+
+    private static List<String> baseArguments(Context context) {
+        var binaries = context.getApplicationInfo().nativeLibraryDir;
+        var args = new ArrayList<>(List.of("--js-runtimes", "quickjs:" + new File(binaries, "libqjs.so"),
+                "--ffmpeg-location", new File(binaries, "libffmpeg.so").getPath(),
+                "--cache-dir", cache(context).getPath()));
+        addJavaScript(context, args);
+        return args;
+    }
+
+    /** Loads yt-dlp in the background if it will probably be needed. Does nothing before the first use. */
+    public static void warmUp(@NonNull Context context) {
+        var appContext = context.getApplicationContext();
+        if (PreferenceManager.getDefaultSharedPreferences(appContext).getString(KEY_VERSION, "").isEmpty()) {
+            return;
+        }
+        var thread = new Thread(() -> {
+            try {
+                prepare(appContext);
+            } catch (IOException e) {
+                Log.w(TAG, "Unable to prepare", e);
+                return;
+            }
+            var lock = IN_USE.readLock();
+            lock.lock();
+            try {
+                Python.warm(setup(appContext));
+            } finally {
+                lock.unlock();
+            }
+        }, "yt-dlp-warm-up");
+        thread.setDaemon(true);
+        thread.start();
     }
 
     /** Picks the data out of an output that also has messages. */
@@ -338,14 +457,17 @@ public final class YtDlp {
     }
 
     static void stop(@NonNull String id) {
-        YoutubeDL.getInstance().destroyProcessById(id);
+        var run = RUNNING.get(id);
+        if (run != null) {
+            run.stop();
+        }
     }
 
-    private static IOException failure(YoutubeDLException e) {
-        var message = errorOf(e.getMessage());
+    private static IOException failure(String output) {
+        var message = errorOf(output);
         return NETWORK_ERROR.matcher(message).find()
-                ? new IOException(message, e)
-                : new FetchException(FetchException.Reason.EXTRACTOR, message, 0, e);
+                ? new IOException(message)
+                : new FetchException(FetchException.Reason.EXTRACTOR, message);
     }
 
     /** Picks the error out of the output, and leaves out the advice on how to report bugs. */

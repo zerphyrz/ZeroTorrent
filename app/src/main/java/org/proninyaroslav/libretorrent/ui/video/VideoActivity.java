@@ -18,10 +18,10 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.text.TextUtils;
 import android.text.format.Formatter;
 import android.view.View;
-import android.webkit.CookieManager;
 import android.webkit.URLUtil;
 import android.widget.ArrayAdapter;
 import android.widget.Toast;
@@ -30,6 +30,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.AndroidViewModel;
@@ -47,11 +48,14 @@ import org.proninyaroslav.libretorrent.core.download.HttpDownloadManager;
 import org.proninyaroslav.libretorrent.core.download.HttpDownloadPrefs;
 import org.proninyaroslav.libretorrent.core.fetch.FetchConfig;
 import org.proninyaroslav.libretorrent.core.fetch.HttpStack;
+import org.proninyaroslav.libretorrent.core.video.SignIn;
 import org.proninyaroslav.libretorrent.core.video.VideoInfo;
 import org.proninyaroslav.libretorrent.core.video.VideoOptions;
 import org.proninyaroslav.libretorrent.core.video.VideoPage;
 import org.proninyaroslav.libretorrent.core.video.VideoTask;
 import org.proninyaroslav.libretorrent.databinding.SheetVideoBinding;
+import org.proninyaroslav.libretorrent.ui.downloads.DownloaderActivity;
+import org.proninyaroslav.libretorrent.ui.downloads.FolderPicker;
 
 import java.io.File;
 import java.io.IOException;
@@ -69,18 +73,22 @@ public class VideoActivity extends AppCompatActivity {
     public static final String EXTRA_USER_AGENT = "user_agent";
     /** As in the Cookie header, if it was another browser than the one of this app. */
     public static final String EXTRA_COOKIES = "cookies";
+    /** Where to save, if not in the usual folder. */
+    public static final String EXTRA_FOLDER = "folder";
 
     /** Survives a rotation, because finding the video takes a while. */
     public static class Model extends AndroidViewModel {
         final MutableLiveData<VideoInfo> info = new MutableLiveData<>();
         final MutableLiveData<String> error = new MutableLiveData<>();
         final MutableLiveData<String> status = new MutableLiveData<>();
+        final MutableLiveData<SignIn> signIn = new MutableLiveData<>();
         final MutableLiveData<Bitmap> thumbnail = new MutableLiveData<>();
         final String id = UUID.randomUUID().toString();
         final File workDir;
         String json;
         boolean accepted;
         boolean[] chosen;
+        String folder;
         private VideoPage page;
         private Thread thread;
 
@@ -89,16 +97,23 @@ public class VideoActivity extends AppCompatActivity {
             workDir = HttpDownloadManager.getInstance(app).workDir(id);
         }
 
-        void load(String url, @Nullable String cookies, @Nullable String userAgent) {
+        void load(String url, boolean useSignIn) {
             cancel();
             info.setValue(null);
             error.setValue(null);
             chosen = null;
-            var page = new VideoPage(getApplication(), url, userAgent, workDir);
+            var page = new VideoPage(getApplication(), url, null, workDir);
+            page.signIn(() -> {
+                var found = signIn.getValue();
+                if (found == null) {
+                    found = SignIn.fromBrowser(getApplication(), url);
+                    signIn.postValue(found);
+                }
+                return useSignIn ? found : null;
+            });
             this.page = page;
             thread = new Thread(() -> {
                 try {
-                    page.cookies(cookies);
                     var text = page.load(status::postValue);
                     var result = VideoInfo.parse(text);
                     if (this.page != page) {
@@ -106,6 +121,7 @@ public class VideoActivity extends AppCompatActivity {
                     }
                     json = text;
                     info.postValue(result);
+                    page.applySignIn();
                     if (result.thumbnail != null) {
                         thumbnail.postValue(image(result.thumbnail));
                     }
@@ -169,12 +185,12 @@ public class VideoActivity extends AppCompatActivity {
     private Model model;
     private HttpDownloadPrefs prefs;
     private String url;
-    private String userAgent;
-    private String cookies;
     private ActivityResultLauncher<String> storagePermission;
     /** What the entries of the quality menu stand for. */
     private final List<VideoOptions> qualities = new ArrayList<>();
     private int quality;
+    private boolean choosingFolder;
+    private AlertDialog folderDialog;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -185,27 +201,30 @@ public class VideoActivity extends AppCompatActivity {
             finish();
             return;
         }
-        userAgent = getIntent().getStringExtra(EXTRA_USER_AGENT);
-        cookies = getIntent().getStringExtra(EXTRA_COOKIES);
-        if (cookies == null) {
-            cookies = CookieManager.getInstance().getCookie(url);
-        }
         prefs = new HttpDownloadPrefs(this);
         storagePermission = registerForActivityResult(
                 new ActivityResultContracts.RequestPermission(), granted -> {
-                    if (granted) {
+                    if (granted && choosingFolder) {
+                        chooseFolder();
+                    } else if (granted) {
                         submit();
                     } else {
                         Toast.makeText(this, R.string.http_error_no_access, Toast.LENGTH_LONG).show();
                     }
                 });
         model = new ViewModelProvider(this).get(Model.class);
+        var cookies = getIntent().getStringExtra(EXTRA_COOKIES);
+        if (!TextUtils.isEmpty(cookies) && model.signIn.getValue() == null) {
+            model.signIn.setValue(new SignIn(cookies, getIntent().getStringExtra(EXTRA_USER_AGENT)));
+        }
 
         binding = SheetVideoBinding.inflate(getLayoutInflater());
         // Signing in is what makes the difference, and only the browser can tell which cookies matter
-        binding.cookies.setVisibility(TextUtils.isEmpty(cookies) ? View.GONE : View.VISIBLE);
+        model.signIn.observe(this, signIn ->
+                binding.cookies.setVisibility(signIn == null ? View.GONE : View.VISIBLE));
+        binding.cookies.setVisibility(View.GONE);
         if (savedInstanceState == null) {
-            binding.cookies.setChecked(userAgent != null && !isYouTube(url));
+            binding.cookies.setChecked(prefs.videoCookies());
             binding.metadata.setChecked(prefs.videoMetadata());
             binding.subtitles.setChecked(prefs.videoSubtitles());
             binding.sponsors.setChecked(prefs.videoRemoveSponsors());
@@ -217,7 +236,17 @@ public class VideoActivity extends AppCompatActivity {
             }
         });
         binding.quality.setOnItemClickListener((parent, v, position, id) -> quality = position);
-        binding.cookies.setOnCheckedChangeListener((v, checked) -> load());
+        binding.cookies.setOnCheckedChangeListener((v, checked) -> {
+            prefs.videoCookies(checked);
+            load();
+        });
+        if (model.folder == null) {
+            var folder = getIntent().getStringExtra(EXTRA_FOLDER);
+            model.folder = folder != null ? folder : prefs.folder();
+        }
+        binding.folder.setText(model.folder);
+        binding.folder.setOnClickListener(v -> chooseFolder());
+        binding.folderLayout.setEndIconOnClickListener(v -> chooseFolder());
         binding.retry.setOnClickListener(v -> load());
         binding.choose.setOnClickListener(v -> chooseEntries());
         binding.download.setOnClickListener(v -> submit());
@@ -243,6 +272,9 @@ public class VideoActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        if (folderDialog != null) {
+            folderDialog.dismiss();
+        }
         if (sheet != null) {
             sheet.setOnDismissListener(null);
             sheet.dismiss();
@@ -250,25 +282,14 @@ public class VideoActivity extends AppCompatActivity {
         super.onDestroy();
     }
 
-    /** Accounts that download a lot may get blocked there, so it takes a decision. */
-    private static boolean isYouTube(String url) {
-        var parsed = HttpUrl.parse(url);
-        var site = parsed == null ? null : parsed.topPrivateDomain();
-        return "youtube.com".equals(site) || "youtu.be".equals(site);
-    }
-
-    private boolean useCookies() {
-        return !TextUtils.isEmpty(cookies) && binding.cookies.isChecked();
-    }
-
-    private String agent() {
-        // Cookies are often tied to the browser that they were given to
-        return useCookies() ? userAgent != null ? userAgent
-                : android.webkit.WebSettings.getDefaultUserAgent(this) : null;
+    /** @return null if there is none or it shall not be used */
+    @Nullable
+    private SignIn signIn() {
+        return binding.cookies.isChecked() ? model.signIn.getValue() : null;
     }
 
     private void load() {
-        model.load(url, useCookies() ? cookies : null, agent());
+        model.load(url, binding.cookies.isChecked());
     }
 
     private void show() {
@@ -436,7 +457,25 @@ public class VideoActivity extends AppCompatActivity {
                 Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED;
     }
 
+    private void chooseFolder() {
+        choosingFolder = needsPermission();
+        if (choosingFolder) {
+            storagePermission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE);
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
+            Toast.makeText(this, R.string.http_access_hint, Toast.LENGTH_LONG).show();
+            DownloaderActivity.openAccessSettings(this);
+            return;
+        }
+        folderDialog = FolderPicker.show(this, model.folder, path -> {
+            model.folder = path;
+            binding.folder.setText(path);
+        });
+    }
+
     private void submit() {
+        choosingFolder = false;
         var info = model.info.getValue();
         if (info == null) {
             return;
@@ -451,7 +490,8 @@ public class VideoActivity extends AppCompatActivity {
         o.removeSponsors = binding.sponsors.isChecked();
         o.subtitles = binding.subtitles.isChecked() ? prefs.videoSubtitleLanguages() : null;
         o.extraArguments = prefs.videoExtraArguments();
-        o.userAgent = agent();
+        var signIn = signIn();
+        o.userAgent = signIn == null ? null : signIn.userAgent();
         prefs.rememberVideo(o.audioOnly, o.formatId == null ? o.height : -1,
                 o.formatId == null ? o.audio.name() : null,
                 o.metadata, binding.subtitles.isChecked(), o.removeSponsors);
@@ -467,8 +507,8 @@ public class VideoActivity extends AppCompatActivity {
                     if (model.chosen[i]) {
                         var entry = info.entries.get(i);
                         var id = UUID.randomUUID().toString();
-                        if (useCookies()) {
-                            new VideoPage(this, url, null, manager.workDir(id)).cookies(cookies);
+                        if (signIn != null) {
+                            new VideoPage(this, url, null, manager.workDir(id)).cookies(signIn.cookies());
                         }
                         add(id, entry.url, entry.title, o);
                     }
@@ -487,7 +527,7 @@ public class VideoActivity extends AppCompatActivity {
         d.id = id;
         d.url = url;
         d.fileName = title;
-        d.dir = prefs.folder();
+        d.dir = model.folder;
         d.video = options;
         HttpDownloadManager.getInstance(this).add(d);
     }

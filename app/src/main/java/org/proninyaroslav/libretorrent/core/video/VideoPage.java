@@ -12,9 +12,12 @@
 package org.proninyaroslav.libretorrent.core.video;
 
 import android.content.Context;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+
+import com.google.gson.JsonParseException;
 
 import org.proninyaroslav.libretorrent.R;
 import org.proninyaroslav.libretorrent.core.fetch.FetchException;
@@ -30,11 +33,13 @@ import okhttp3.HttpUrl;
 
 /** Asks yt-dlp what there is on a page. */
 public class VideoPage {
+    private static final String TAG = VideoPage.class.getSimpleName();
     private static final int MAX_ENTRIES = 500;
 
     private final Context context;
     private final String url;
-    private final String userAgent;
+    private String userAgent;
+    private Source source;
     private final File workDir;
     private final String process = UUID.randomUUID().toString();
     private volatile boolean cancelled;
@@ -45,6 +50,27 @@ public class VideoPage {
         this.url = url;
         this.userAgent = userAgent;
         this.workDir = workDir;
+    }
+
+    /** Asked at most once, and not before it is needed. */
+    public interface Source {
+        @Nullable
+        SignIn get() throws InterruptedException;
+    }
+
+    public void signIn(@NonNull Source source) {
+        this.source = source;
+    }
+
+    /** Also stores it for the download, which may have to look at the page again. */
+    public void applySignIn() throws IOException, InterruptedException {
+        if (source == null) {
+            return;
+        }
+        var signIn = source.get();
+        source = null;
+        cookies(signIn == null ? null : signIn.cookies());
+        userAgent = signIn == null ? null : signIn.userAgent();
     }
 
     /** @param cookies as in the Cookie header, or null for none */
@@ -81,20 +107,34 @@ public class VideoPage {
         YtDlp.prepare(context);
         String json;
         try {
-            json = read(onStatus);
+            json = QuickLookup.isPossible(url) ? readQuickly(onStatus) : null;
+            if (json == null) {
+                json = read(onStatus, false);
+            }
         } catch (FetchException e) {
             // Most often the site has changed, and there is an update that knows about it
             onStatus.accept(context.getString(R.string.pref_video_updating));
             if (cancelled || !YtDlp.updateAfterFailure(context)) {
                 throw e;
             }
-            json = read(onStatus);
+            json = read(onStatus, false);
         }
         YtDlp.updateInBackground(context);
         return json;
     }
 
-    private String read(Consumer<String> onStatus) throws IOException, InterruptedException {
+    @Nullable
+    private String readQuickly(Consumer<String> onStatus) throws InterruptedException {
+        try {
+            var json = read(onStatus, true);
+            return QuickLookup.isUseful(VideoInfo.parse(json)) ? json : null;
+        } catch (IOException | JsonParseException e) {
+            Log.w(TAG, "Quick lookup failed", e);
+            return null;
+        }
+    }
+
+    private String read(Consumer<String> onStatus, boolean quick) throws IOException, InterruptedException {
         onStatus.accept(context.getString(R.string.video_step_starting));
         if (cancelled) {
             throw new InterruptedException();
@@ -102,6 +142,13 @@ public class VideoPage {
         var args = new ArrayList<>(List.of("--dump-single-json", "--no-quiet", "--flat-playlist", "--no-playlist",
                 "--no-warnings", "--ignore-no-formats-error", "--socket-timeout", "15",
                 "--playlist-end", Integer.toString(MAX_ENTRIES)));
+        if (quick) {
+            args.addAll(QuickLookup.arguments());
+            args.add("--");
+            args.add(url);
+            return YtDlp.jsonOf(YtDlp.run(args, process, onStatus, true));
+        }
+        applySignIn();
         var cookies = new File(workDir, VideoTask.COOKIES_FILE);
         if (cookies.isFile()) {
             args.add("--cookies");

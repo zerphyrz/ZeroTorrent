@@ -12,6 +12,7 @@
 package org.proninyaroslav.libretorrent.ui.downloads;
 
 import android.Manifest;
+import android.app.Activity;
 import android.content.ClipboardManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -28,6 +29,8 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresApi;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
@@ -42,6 +45,7 @@ import org.proninyaroslav.libretorrent.core.download.HttpDownloadManager;
 import org.proninyaroslav.libretorrent.core.download.HttpDownloadPrefs;
 import org.proninyaroslav.libretorrent.core.fetch.FileNames;
 import org.proninyaroslav.libretorrent.core.utils.Utils;
+import org.proninyaroslav.libretorrent.core.video.YtDlp;
 import org.proninyaroslav.libretorrent.databinding.SheetAddDownloadBinding;
 import org.proninyaroslav.libretorrent.ui.video.VideoActivity;
 
@@ -71,6 +75,7 @@ public class DownloaderActivity extends AppCompatActivity {
     private boolean aniyomiMatches;
     private boolean clipboardRead;
     private boolean fromBrowser;
+    private AlertDialog folderDialog;
     private String userAgent;
     private String cookies;
 
@@ -120,6 +125,12 @@ public class DownloaderActivity extends AppCompatActivity {
         }
         binding.name.setText(readName(intent));
         binding.folder.setText(prefs.folder());
+        binding.folder.setOnClickListener(v -> chooseFolder());
+        binding.folderLayout.setEndIconOnClickListener(v -> chooseFolder());
+        if (!intent.hasExtra("extra_filename") && !fromBrowser) {
+            // Quite likely a video is next
+            YtDlp.warmUp(this);
+        }
         binding.download.setOnClickListener(v -> submit());
         binding.video.setOnClickListener(v -> {
             var url = okhttp3.HttpUrl.parse(textOf(binding.link.getText()));
@@ -166,6 +177,9 @@ public class DownloaderActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        if (folderDialog != null) {
+            folderDialog.dismiss();
+        }
         if (sheet != null) {
             sheet.setOnDismissListener(null);
             sheet.dismiss();
@@ -282,14 +296,31 @@ public class DownloaderActivity extends AppCompatActivity {
         }
     }
 
+    @RequiresApi(Build.VERSION_CODES.R)
+    public static void openAccessSettings(@NonNull Activity activity) {
+        try {
+            activity.startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                    Uri.fromParts("package", activity.getPackageName(), null)));
+        } catch (android.content.ActivityNotFoundException e) {
+            activity.startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
+        }
+    }
+
+    private void chooseFolder() {
+        if (!canWriteAnywhere()) {
+            Toast.makeText(this, R.string.http_access_hint, Toast.LENGTH_LONG).show();
+            requestAccess();
+            return;
+        }
+        folderDialog = FolderPicker.show(this, textOf(binding.folder.getText()), path -> {
+            binding.folderLayout.setError(null);
+            binding.folder.setText(path);
+        });
+    }
+
     private void requestAccess() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            try {
-                startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-                        Uri.fromParts("package", getPackageName(), null)));
-            } catch (android.content.ActivityNotFoundException e) {
-                startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
-            }
+            openAccessSettings(this);
         } else {
             storagePermission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE);
         }
@@ -337,7 +368,8 @@ public class DownloaderActivity extends AppCompatActivity {
     private void openVideo(String link) {
         startActivity(new Intent(this, VideoActivity.class).setData(Uri.parse(link))
                 .putExtra(VideoActivity.EXTRA_USER_AGENT, userAgent)
-                .putExtra(VideoActivity.EXTRA_COOKIES, cookies));
+                .putExtra(VideoActivity.EXTRA_COOKIES, cookies)
+                .putExtra(VideoActivity.EXTRA_FOLDER, binding == null ? null : textOf(binding.folder.getText())));
         finish();
     }
 

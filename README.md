@@ -42,7 +42,7 @@ videos with DRM.
 
 * Video in any quality on offer, or audio as it is, MP3, M4A or Opus.
 * Playlists, subtitles, cover and title, and cutting out sponsor segments (SponsorBlock).
-* Uses your sign-in from the browser if you allow it.
+* Uses your sign-in from the browser, unless you turn it off. YouTube is first asked without it, which is faster.
 * yt-dlp finds the streams, and ZeroTor's own engine downloads them where it can. yt-dlp downloads the rest.
 * The JavaScript that YouTube requires runs in the WebView, without network access. QuickJS is the fallback.
 * yt-dlp updates itself from its GitHub releases, because sites change often. You can turn that off.

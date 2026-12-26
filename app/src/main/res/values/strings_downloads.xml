@@ -7,6 +7,11 @@
     <string name="http_file_name">File name</string>
     <string name="http_file_name_hint">Leave empty to use the name from the server</string>
     <string name="http_folder">Folder</string>
+    <string name="http_folder_use">Select</string>
+    <string name="http_folder_new">+ New folder</string>
+    <string name="http_folder_new_title">New folder</string>
+    <string name="http_folder_up">↑ Up one level</string>
+    <string name="http_folder_failed">The folder couldn\'t be created</string>
     <string name="http_access_hint">To save into the folder of another app, ZeroTor needs access to all files.</string>
     <string name="http_allow_access">Allow access</string>
     <string name="http_added">Download added</string>
