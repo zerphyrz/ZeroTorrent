@@ -155,7 +155,13 @@ public class HttpDownloadManager {
     }
 
     public synchronized void add(@NonNull HttpDownload d) {
-        items.put(d.id, d);
+        addAll(List.of(d));
+    }
+
+    public synchronized void addAll(@NonNull List<HttpDownload> downloads) {
+        for (var d : downloads) {
+            items.put(d.id, d);
+        }
         changed();
         HttpDownloadService.start(context);
     }

@@ -79,6 +79,13 @@
             android:textColor="?attr/colorOnSurfaceVariant"
             android:textIsSelectable="true" />
 
+        <Button
+            android:id="@+id/playlist"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" />
+
         <LinearLayout
             android:id="@+id/options"
             android:layout_width="match_parent"

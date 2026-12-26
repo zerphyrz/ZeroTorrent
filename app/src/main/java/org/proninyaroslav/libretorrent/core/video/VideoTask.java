@@ -164,6 +164,7 @@ public class VideoTask implements DownloadTask {
             if (cancelled || result == null) {
                 return null;
             }
+            YtDlp.updateInBackground(context);
             return finish(result);
         } catch (InterruptedException e) {
             if (cancelled) {

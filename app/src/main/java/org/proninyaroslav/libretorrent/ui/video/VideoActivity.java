@@ -13,11 +13,13 @@ package org.proninyaroslav.libretorrent.ui.video;
 
 import android.Manifest;
 import android.content.Intent;
+import android.content.Context;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.os.Environment;
 import android.text.TextUtils;
 import android.text.format.Formatter;
@@ -56,6 +58,7 @@ import org.proninyaroslav.libretorrent.core.video.VideoTask;
 import org.proninyaroslav.libretorrent.databinding.SheetVideoBinding;
 import org.proninyaroslav.libretorrent.ui.downloads.DownloaderActivity;
 import org.proninyaroslav.libretorrent.ui.downloads.FolderPicker;
+import org.proninyaroslav.libretorrent.ui.downloads.VideoSites;
 
 import java.io.File;
 import java.io.IOException;
@@ -73,8 +76,8 @@ public class VideoActivity extends AppCompatActivity {
     public static final String EXTRA_USER_AGENT = "user_agent";
     /** As in the Cookie header, if it was another browser than the one of this app. */
     public static final String EXTRA_COOKIES = "cookies";
-    /** Where to save, if not in the usual folder. */
-    public static final String EXTRA_FOLDER = "folder";
+
+    private static final String TAG = VideoActivity.class.getSimpleName();
 
     /** Survives a rotation, because finding the video takes a while. */
     public static class Model extends AndroidViewModel {
@@ -88,7 +91,8 @@ public class VideoActivity extends AppCompatActivity {
         String json;
         boolean accepted;
         boolean[] chosen;
-        String folder;
+        /** What is shown: the link that was given, or the playlist that it belongs to. */
+        String url;
         private VideoPage page;
         private Thread thread;
 
@@ -119,7 +123,7 @@ public class VideoActivity extends AppCompatActivity {
                     if (this.page != page) {
                         return;
                     }
-                    json = text;
+                    json = page.isPreview() ? null : text;
                     info.postValue(result);
                     page.applySignIn();
                     if (result.thumbnail != null) {
@@ -184,7 +188,8 @@ public class VideoActivity extends AppCompatActivity {
     private BottomSheetDialog sheet;
     private Model model;
     private HttpDownloadPrefs prefs;
-    private String url;
+    /** Null if there is none. */
+    private String playlist;
     private ActivityResultLauncher<String> storagePermission;
     /** What the entries of the quality menu stand for. */
     private final List<VideoOptions> qualities = new ArrayList<>();
@@ -196,8 +201,8 @@ public class VideoActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        url = getIntent().getDataString();
-        if (url == null || !URLUtil.isNetworkUrl(url)) {
+        var link = getIntent().getDataString();
+        if (link == null || !URLUtil.isNetworkUrl(link)) {
             finish();
             return;
         }
@@ -213,6 +218,12 @@ public class VideoActivity extends AppCompatActivity {
                     }
                 });
         model = new ViewModelProvider(this).get(Model.class);
+        playlist = VideoPage.playlistOf(link);
+        // With a link to a video in a playlist, the user can choose
+        var video = playlist == null ? link : VideoPage.videoOf(link);
+        if (model.url == null) {
+            model.url = video != null ? video : playlist;
+        }
         var cookies = getIntent().getStringExtra(EXTRA_COOKIES);
         if (!TextUtils.isEmpty(cookies) && model.signIn.getValue() == null) {
             model.signIn.setValue(new SignIn(cookies, getIntent().getStringExtra(EXTRA_USER_AGENT)));
@@ -228,11 +239,12 @@ public class VideoActivity extends AppCompatActivity {
             binding.metadata.setChecked(prefs.videoMetadata());
             binding.subtitles.setChecked(prefs.videoSubtitles());
             binding.sponsors.setChecked(prefs.videoRemoveSponsors());
-            binding.kind.check(prefs.videoAudioOnly() ? R.id.kind_audio : R.id.kind_video);
+            binding.kind.check(VideoSites.isMusic(link) || prefs.videoAudioOnly() ? R.id.kind_audio : R.id.kind_video);
         }
         binding.kind.addOnButtonCheckedListener((group, id, checked) -> {
             if (checked) {
                 showQualities();
+                showFolder();
             }
         });
         binding.quality.setOnItemClickListener((parent, v, position, id) -> quality = position);
@@ -240,11 +252,12 @@ public class VideoActivity extends AppCompatActivity {
             prefs.videoCookies(checked);
             load();
         });
-        if (model.folder == null) {
-            var folder = getIntent().getStringExtra(EXTRA_FOLDER);
-            model.folder = folder != null ? folder : prefs.folder();
-        }
-        binding.folder.setText(model.folder);
+        showFolder();
+        binding.playlist.setOnClickListener(v -> {
+            model.url = model.url.equals(playlist) ? video : playlist;
+            load();
+        });
+        binding.playlist.setVisibility(playlist == null || video == null ? View.GONE : View.VISIBLE);
         binding.folder.setOnClickListener(v -> chooseFolder());
         binding.folderLayout.setEndIconOnClickListener(v -> chooseFolder());
         binding.retry.setOnClickListener(v -> load());
@@ -289,7 +302,8 @@ public class VideoActivity extends AppCompatActivity {
     }
 
     private void load() {
-        model.load(url, binding.cookies.isChecked());
+        binding.playlist.setText(model.url.equals(playlist) ? R.string.video_only_this : R.string.video_playlist);
+        model.load(model.url, binding.cookies.isChecked());
     }
 
     private void show() {
@@ -387,7 +401,7 @@ public class VideoActivity extends AppCompatActivity {
         if (info == null) {
             return;
         }
-        boolean audio = binding.kind.getCheckedButtonId() == R.id.kind_audio;
+        boolean audio = isAudio();
         binding.subtitles.setVisibility(audio ? View.GONE : View.VISIBLE);
         qualities.clear();
         quality = 0;
@@ -457,6 +471,14 @@ public class VideoActivity extends AppCompatActivity {
                 Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED;
     }
 
+    private boolean isAudio() {
+        return binding.kind.getCheckedButtonId() == R.id.kind_audio;
+    }
+
+    private void showFolder() {
+        binding.folder.setText(prefs.folder(isAudio()));
+    }
+
     private void chooseFolder() {
         choosingFolder = needsPermission();
         if (choosingFolder) {
@@ -468,9 +490,10 @@ public class VideoActivity extends AppCompatActivity {
             DownloaderActivity.openAccessSettings(this);
             return;
         }
-        folderDialog = FolderPicker.show(this, model.folder, path -> {
-            model.folder = path;
-            binding.folder.setText(path);
+        boolean audio = isAudio();
+        folderDialog = FolderPicker.show(this, prefs.folder(audio), path -> {
+            prefs.folder(audio, path);
+            showFolder();
         });
     }
 
@@ -492,43 +515,66 @@ public class VideoActivity extends AppCompatActivity {
         o.extraArguments = prefs.videoExtraArguments();
         var signIn = signIn();
         o.userAgent = signIn == null ? null : signIn.userAgent();
+        // Music sites say nothing about what is wanted from others
+        boolean usual = VideoSites.isMusic(model.url) ? prefs.videoAudioOnly() : o.audioOnly;
         prefs.rememberVideo(o.audioOnly, o.formatId == null ? o.height : -1,
                 o.formatId == null ? o.audio.name() : null,
                 o.metadata, binding.subtitles.isChecked(), o.removeSponsors);
+        prefs.videoAudioOnly(usual);
 
-        try {
-            if (info.entries.isEmpty()) {
-                VideoTask.write(new File(model.workDir, VideoTask.PAGE_FILE), model.json);
-                model.accepted = true;
-                add(model.id, url, info.title, o);
-            } else {
-                var manager = HttpDownloadManager.getInstance(this);
-                for (int i = 0; i < info.entries.size(); i++) {
-                    if (model.chosen[i]) {
-                        var entry = info.entries.get(i);
-                        var id = UUID.randomUUID().toString();
-                        if (signIn != null) {
-                            new VideoPage(this, url, null, manager.workDir(id)).cookies(signIn.cookies());
-                        }
-                        add(id, entry.url, entry.title, o);
-                    }
+        var folder = prefs.folder(o.audioOnly);
+        if (info.entries.isEmpty()) {
+            try {
+                // Otherwise, the download finds out itself
+                if (model.json != null) {
+                    VideoTask.write(new File(model.workDir, VideoTask.PAGE_FILE), model.json);
                 }
+            } catch (IOException e) {
+                Toast.makeText(this, getString(R.string.http_error_storage, e.getMessage()), Toast.LENGTH_LONG).show();
+                return;
             }
-        } catch (IOException e) {
-            Toast.makeText(this, getString(R.string.http_error_storage, e.getMessage()), Toast.LENGTH_LONG).show();
-            return;
+            model.accepted = true;
+            HttpDownloadManager.getInstance(this).add(download(model.id, model.url, info.title, folder, o));
+        } else {
+            addEntries(getApplicationContext(), info, model.chosen.clone(), signIn, folder, o);
         }
         Toast.makeText(this, R.string.http_added, Toast.LENGTH_SHORT).show();
         finish();
     }
 
-    private void add(String id, String url, String title, VideoOptions options) {
+    /** There can be a thousand of them, so not on the main thread. */
+    private static void addEntries(Context context, VideoInfo info, boolean[] chosen, @Nullable SignIn signIn,
+                                   String folder, VideoOptions options) {
+        new Thread(() -> {
+            var manager = HttpDownloadManager.getInstance(context);
+            var downloads = new ArrayList<HttpDownload>();
+            for (int i = 0; i < info.entries.size(); i++) {
+                if (!chosen[i]) {
+                    continue;
+                }
+                var entry = info.entries.get(i);
+                var id = UUID.randomUUID().toString();
+                if (signIn != null) {
+                    try {
+                        new VideoPage(context, entry.url, null, manager.workDir(id)).cookies(signIn.cookies());
+                    } catch (IOException e) {
+                        // Most videos don't need it, and the download tells if there is no space
+                        Log.w(TAG, "Unable to store the sign-in", e);
+                    }
+                }
+                downloads.add(download(id, entry.url, entry.title, folder, options));
+            }
+            manager.addAll(downloads);
+        }, "add-playlist").start();
+    }
+
+    private static HttpDownload download(String id, String url, String title, String folder, VideoOptions options) {
         var d = new HttpDownload();
         d.id = id;
         d.url = url;
         d.fileName = title;
-        d.dir = model.folder;
+        d.dir = folder;
         d.video = options;
-        HttpDownloadManager.getInstance(this).add(d);
+        return d;
     }
 }

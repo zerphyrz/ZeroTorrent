@@ -34,12 +34,15 @@ import okhttp3.HttpUrl;
 /** Asks yt-dlp what there is on a page. */
 public class VideoPage {
     private static final String TAG = VideoPage.class.getSimpleName();
-    private static final int MAX_ENTRIES = 500;
+    private static final int MAX_ENTRIES = 1000;
+    private static final int MAX_MIX_ENTRIES = 50;
 
     private final Context context;
     private final String url;
     private String userAgent;
     private Source source;
+    private final boolean playlist;
+    private boolean preview;
     private final File workDir;
     private final String process = UUID.randomUUID().toString();
     private volatile boolean cancelled;
@@ -48,6 +51,7 @@ public class VideoPage {
                      @NonNull File workDir) {
         this.context = context.getApplicationContext();
         this.url = url;
+        playlist = QuickLookup.playlist(url) != null && url.equals(QuickLookup.playlist(url));
         this.userAgent = userAgent;
         this.workDir = workDir;
     }
@@ -71,6 +75,26 @@ public class VideoPage {
         source = null;
         cookies(signIn == null ? null : signIn.cookies());
         userAgent = signIn == null ? null : signIn.userAgent();
+    }
+
+    /**
+     * @return the link to use instead for getting the whole playlist, or null if the link has none.
+     * It is the link itself if that is a playlist already.
+     */
+    @Nullable
+    public static String playlistOf(@NonNull String link) {
+        return QuickLookup.playlist(link);
+    }
+
+    /** @return the link to just the video in a playlist, or null if there is none */
+    @Nullable
+    public static String videoOf(@NonNull String link) {
+        return QuickLookup.withoutPlaylist(link);
+    }
+
+    /** Whether the result of {@link #load} is just for looking at, and can't be used for the download. */
+    public boolean isPreview() {
+        return preview;
     }
 
     /** @param cookies as in the Cookie header, or null for none */
@@ -103,11 +127,21 @@ public class VideoPage {
 
     /** @return JSON for {@link VideoInfo#parse} */
     public String load(@NonNull Consumer<String> onStatus) throws IOException, InterruptedException {
+        if (!playlist) {
+            onStatus.accept(context.getString(R.string.video_step_asking));
+            // It is needed next in any case
+            YtDlp.warmUp(context);
+            var known = YouTubePreview.load(context, url);
+            if (known != null) {
+                preview = true;
+                return known;
+            }
+        }
         onStatus.accept(context.getString(R.string.video_step_unpacking));
         YtDlp.prepare(context);
         String json;
         try {
-            json = QuickLookup.isPossible(url) ? readQuickly(onStatus) : null;
+            json = playlist || QuickLookup.isPossible(url) ? readQuickly(onStatus) : null;
             if (json == null) {
                 json = read(onStatus, false);
             }
@@ -127,7 +161,8 @@ public class VideoPage {
     private String readQuickly(Consumer<String> onStatus) throws InterruptedException {
         try {
             var json = read(onStatus, true);
-            return QuickLookup.isUseful(VideoInfo.parse(json)) ? json : null;
+            var info = VideoInfo.parse(json);
+            return (playlist ? !info.entries.isEmpty() : QuickLookup.isUseful(info)) ? json : null;
         } catch (IOException | JsonParseException e) {
             Log.w(TAG, "Quick lookup failed", e);
             return null;
@@ -139,11 +174,14 @@ public class VideoPage {
         if (cancelled) {
             throw new InterruptedException();
         }
-        var args = new ArrayList<>(List.of("--dump-single-json", "--no-quiet", "--flat-playlist", "--no-playlist",
+        var args = new ArrayList<>(List.of("--dump-single-json", "--no-quiet", "--flat-playlist",
+                playlist ? "--yes-playlist" : "--no-playlist",
                 "--no-warnings", "--ignore-no-formats-error", "--socket-timeout", "15",
-                "--playlist-end", Integer.toString(MAX_ENTRIES)));
+                "--playlist-end",
+                Integer.toString(playlist && url.contains("/watch?") ? MAX_MIX_ENTRIES : MAX_ENTRIES),
+                "--compat-options", "no-youtube-unavailable-videos"));
         if (quick) {
-            args.addAll(QuickLookup.arguments());
+            args.addAll(playlist ? QuickLookup.playlistArguments() : QuickLookup.arguments());
             args.add("--");
             args.add(url);
             return YtDlp.jsonOf(YtDlp.run(args, process, onStatus, true));

@@ -13,6 +13,8 @@ package org.proninyaroslav.libretorrent.core.download;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Build;
+import android.os.Environment;
 
 import androidx.annotation.NonNull;
 import androidx.preference.PreferenceManager;
@@ -23,6 +25,7 @@ import org.proninyaroslav.libretorrent.core.system.SystemFacadeHelper;
 
 public class HttpDownloadPrefs {
     private static final int DEFAULT_PARALLEL = 3;
+    private static final String KEY_AUDIO_FOLDER = "http_folder_audio";
     private static final String KEY_VIDEO_AUDIO_ONLY = "video_audio_only";
     private static final String KEY_VIDEO_HEIGHT = "video_height";
     private static final String KEY_VIDEO_AUDIO_FORMAT = "video_audio_format";
@@ -75,6 +78,29 @@ public class HttpDownloadPrefs {
         pref.edit().putString(context.getString(R.string.pref_key_http_folder), path).apply();
     }
 
+    /** Sound has a folder of its own, and each is remembered. */
+    @NonNull
+    public String folder(boolean audio) {
+        if (!audio) {
+            return folder();
+        }
+        var folder = pref.getString(KEY_AUDIO_FOLDER, null);
+        if (folder != null) {
+            return folder;
+        }
+        // Without that access, the system only lets certain files into the music folder
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager() ? folder()
+                : Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC).getPath();
+    }
+
+    public void folder(boolean audio, @NonNull String path) {
+        if (audio) {
+            pref.edit().putString(KEY_AUDIO_FOLDER, path).apply();
+        } else {
+            folder(path);
+        }
+    }
+
     private String text(int key, String def) {
         return pref.getString(context.getString(key), def);
     }
@@ -101,6 +127,10 @@ public class HttpDownloadPrefs {
 
     public boolean videoAudioOnly() {
         return pref.getBoolean(KEY_VIDEO_AUDIO_ONLY, false);
+    }
+
+    public void videoAudioOnly(boolean audioOnly) {
+        pref.edit().putBoolean(KEY_VIDEO_AUDIO_ONLY, audioOnly).apply();
     }
 
     /** 0 for the best quality. */

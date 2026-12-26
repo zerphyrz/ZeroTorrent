@@ -15,6 +15,9 @@
     <string name="video_subtitles">Add subtitles</string>
     <string name="video_metadata">Add cover and title</string>
     <string name="video_sponsors">Cut out sponsor segments</string>
+    <string name="video_playlist">Get the whole playlist</string>
+    <string name="video_only_this">Only this video</string>
+    <string name="video_step_asking">Asking the site</string>
     <string name="video_cookies">Use my sign-in from the browser</string>
     <string name="video_chosen">%1$d of %2$d videos chosen</string>
     <string name="video_all_or_none">All or none</string>

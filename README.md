@@ -41,7 +41,7 @@ Share a link from YouTube or another site to ZeroTor, or paste it, and choose wh
 videos with DRM.
 
 * Video in any quality on offer, or audio as it is, MP3, M4A or Opus.
-* Playlists, subtitles, cover and title, and cutting out sponsor segments (SponsorBlock).
+* Playlists (also from a link to a YouTube video that is part of one), subtitles, cover and title, and cutting out sponsor segments (SponsorBlock).
 * Uses your sign-in from the browser, unless you turn it off. YouTube is first asked without it, which is faster.
 * yt-dlp finds the streams, and ZeroTor's own engine downloads them where it can. yt-dlp downloads the rest.
 * The JavaScript that YouTube requires runs in the WebView, without network access. QuickJS is the fallback.

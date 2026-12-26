@@ -11,7 +11,9 @@
 
 package org.proninyaroslav.libretorrent.core.video;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -33,6 +35,25 @@ public class QuickLookupTest {
         assertFalse(QuickLookup.isPossible("https://youtu.be/"));
         assertFalse(QuickLookup.isPossible("https://youtube.com.example.org/watch?v=ordaMxu3hT0"));
         assertFalse(QuickLookup.isPossible("https://vimeo.com/watch?v=ordaMxu3hT0"));
+    }
+
+    @Test
+    public void findsPlaylists() {
+        assertEquals("https://music.youtube.com/playlist?list=PLabcdef",
+                QuickLookup.playlist("https://music.youtube.com/watch?v=ordaMxu3hT0&list=PLabcdef&drli=1"));
+        assertEquals("https://www.youtube.com/playlist?list=PLabcdef",
+                QuickLookup.playlist("https://m.youtube.com/playlist?list=PLabcdef&si=x"));
+        assertEquals("https://www.youtube.com/playlist?list=PLabcdef",
+                QuickLookup.playlist("https://youtu.be/ordaMxu3hT0?list=PLabcdef"));
+        assertEquals("https://music.youtube.com/playlist?list=RDCLAK5uy_x",
+                QuickLookup.playlist("https://music.youtube.com/playlist?list=RDCLAK5uy_x"));
+        var mix = "https://music.youtube.com/watch?v=ordaMxu3hT0&list=RDAMVMordaMxu3hT0";
+        assertEquals(mix, QuickLookup.playlist(mix + "&index=2"));
+        assertEquals(mix, QuickLookup.playlist(mix));
+        assertEquals("https://music.youtube.com/watch?v=ordaMxu3hT0", QuickLookup.withoutPlaylist(mix));
+        assertNull(QuickLookup.withoutPlaylist("https://www.youtube.com/playlist?list=PLabcdef"));
+        assertNull(QuickLookup.playlist("https://www.youtube.com/watch?v=ordaMxu3hT0"));
+        assertNull(QuickLookup.playlist("https://example.org/watch?v=ordaMxu3hT0&list=PLabcdef"));
     }
 
     @Test

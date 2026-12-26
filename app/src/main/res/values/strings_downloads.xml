@@ -4,6 +4,7 @@
     <string name="http_add_link">Add link</string>
     <string name="http_download">Download</string>
     <string name="http_link">Link</string>
+    <string name="http_link_hint">A file, a video or a YouTube playlist</string>
     <string name="http_file_name">File name</string>
     <string name="http_file_name_hint">Leave empty to use the name from the server</string>
     <string name="http_folder">Folder</string>

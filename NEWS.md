@@ -1,3 +1,10 @@
+### ZeroTor 1.4.0 (2026-12-26)
+
+* YouTube playlists: from a link to the playlist, or to a video in it. Up to 1000 videos, or 50 of an endless mix.
+* Asks YouTube for the title and the qualities without waiting for yt-dlp, and begins as soon as the link is entered
+* Remembers the folder. Music has its own, which is the music folder of the device at first.
+* Links from YouTube Music, SoundCloud, Bandcamp and Mixcloud start with "Audio"
+
 ### ZeroTor 1.3.0 (2026-12-26)
 
 * YouTube videos are first looked up with one small request, without the web page and its JavaScript. The usual way

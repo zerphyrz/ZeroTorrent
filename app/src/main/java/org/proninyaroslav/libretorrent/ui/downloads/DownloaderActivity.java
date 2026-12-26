@@ -21,7 +21,9 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.Settings;
+import android.text.Editable;
 import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.view.View;
 import android.widget.Toast;
 
@@ -45,6 +47,7 @@ import org.proninyaroslav.libretorrent.core.download.HttpDownloadManager;
 import org.proninyaroslav.libretorrent.core.download.HttpDownloadPrefs;
 import org.proninyaroslav.libretorrent.core.fetch.FileNames;
 import org.proninyaroslav.libretorrent.core.utils.Utils;
+import org.proninyaroslav.libretorrent.core.video.YouTubePreview;
 import org.proninyaroslav.libretorrent.core.video.YtDlp;
 import org.proninyaroslav.libretorrent.databinding.SheetAddDownloadBinding;
 import org.proninyaroslav.libretorrent.ui.video.VideoActivity;
@@ -124,7 +127,21 @@ public class DownloaderActivity extends AppCompatActivity {
             binding.link.setText(link);
         }
         binding.name.setText(readName(intent));
-        binding.folder.setText(prefs.folder());
+        binding.link.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                onLink();
+            }
+        });
+        onLink();
         binding.folder.setOnClickListener(v -> chooseFolder());
         binding.folderLayout.setEndIconOnClickListener(v -> chooseFolder());
         if (!intent.hasExtra("extra_filename") && !fromBrowser) {
@@ -306,6 +323,20 @@ public class DownloaderActivity extends AppCompatActivity {
         }
     }
 
+    private boolean isAudio() {
+        var link = textOf(binding.link.getText());
+        return VideoSites.isMusic(link) || VideoSites.isAudioFile(link)
+                || VideoSites.isVideoPage(link) && prefs.videoAudioOnly();
+    }
+
+    private void onLink() {
+        var folder = prefs.folder(isAudio());
+        if (!aniyomiMatches && !folder.equals(textOf(binding.folder.getText()))) {
+            binding.folder.setText(folder);
+        }
+        YouTubePreview.start(this, textOf(binding.link.getText()));
+    }
+
     private void chooseFolder() {
         if (!canWriteAnywhere()) {
             Toast.makeText(this, R.string.http_access_hint, Toast.LENGTH_LONG).show();
@@ -315,6 +346,9 @@ public class DownloaderActivity extends AppCompatActivity {
         folderDialog = FolderPicker.show(this, textOf(binding.folder.getText()), path -> {
             binding.folderLayout.setError(null);
             binding.folder.setText(path);
+            if (!aniyomiMatches) {
+                prefs.folder(isAudio(), path);
+            }
         });
     }
 
@@ -368,8 +402,7 @@ public class DownloaderActivity extends AppCompatActivity {
     private void openVideo(String link) {
         startActivity(new Intent(this, VideoActivity.class).setData(Uri.parse(link))
                 .putExtra(VideoActivity.EXTRA_USER_AGENT, userAgent)
-                .putExtra(VideoActivity.EXTRA_COOKIES, cookies)
-                .putExtra(VideoActivity.EXTRA_FOLDER, binding == null ? null : textOf(binding.folder.getText())));
+                .putExtra(VideoActivity.EXTRA_COOKIES, cookies));
         finish();
     }
 
