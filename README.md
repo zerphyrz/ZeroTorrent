@@ -44,6 +44,7 @@ videos with DRM.
 * Playlists, subtitles, cover and title, and cutting out sponsor segments (SponsorBlock).
 * Uses your sign-in from the browser if you allow it.
 * yt-dlp finds the streams, and ZeroTor's own engine downloads them where it can. yt-dlp downloads the rest.
+* The JavaScript that YouTube requires runs in the WebView, without network access. QuickJS is the fallback.
 * yt-dlp updates itself from its GitHub releases, because sites change often. You can turn that off.
 
 The ISP shield covers what ZeroTor's engine downloads, but not yt-dlp or the browser.
@@ -56,6 +57,18 @@ page to yt-dlp. Files, magnet links and long-pressed links go to the downloader.
 It blocks ads with [EasyList](https://easylist.to), hides the gaps they leave, and stops pop-ups. The list
 is updated every few days. You can turn blocking off for one site or for all of them. Filters that need more than a
 style sheet, such as `#?#`, aren't supported, so some ads get through.
+
+## Extension for other browsers
+
+[`extension`](extension) sends downloads from Quetta and other Chromium browsers with extensions to ZeroTor.
+
+* Tapped links to files, and downloads that the browser starts, open in ZeroTor with the cookies, the referrer and
+  the user agent of the browser, so that files behind a sign-in work, too.
+* Its menu passes the page to yt-dlp, and lists the streams and files that the page is playing.
+* Browsers only open apps after a tap. If the page has forgotten the tap, a button appears on it.
+
+ZeroTor always asks before it downloads, because any website could open the same links. To install the extension, open
+`chrome://extensions`, turn on the developer mode and load the `.crx` or `.zip` file, if your browser offers that.
 
 ## Using it with Aniyomi
 

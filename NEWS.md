@@ -1,3 +1,9 @@
+### ZeroTor 1.2.0 (2026-12-26)
+
+* Browser extension that sends downloads and videos from Quetta and other Chromium browsers to ZeroTor
+* YouTube's JavaScript runs in the WebView, which compiles it, instead of QuickJS, which only interprets it. The
+  prepared player is kept for the next videos. QuickJS remains as the fallback, and gets more time.
+
 ### ZeroTor 1.1.1 (2026-12-26)
 
 * Fixed "Looking for videos" never ending when GitHub is slow or blocked: updating yt-dlp no longer holds up anything

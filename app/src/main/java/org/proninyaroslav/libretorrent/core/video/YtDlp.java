@@ -30,7 +30,10 @@ import org.proninyaroslav.libretorrent.core.fetch.FetchException;
 import org.proninyaroslav.libretorrent.core.fetch.HttpStack;
 
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -60,6 +63,9 @@ public final class YtDlp {
     private static final long START_TIMEOUT = TimeUnit.MINUTES.toNanos(6);
     /** Longer than all attempts of yt-dlp to reach a server. */
     private static final long STEP_TIMEOUT = TimeUnit.SECONDS.toNanos(90);
+    /** QuickJS needs minutes on slow phones, and is silent meanwhile. */
+    private static final long SCRIPT_TIMEOUT = TimeUnit.MINUTES.toNanos(8);
+    private static final int MAX_PLAYERS = 4;
     private static final Object UPDATE = new Object();
     private static final Pattern NETWORK_ERROR = Pattern.compile(
             "(?i)timed out|name resolution|resolve host|no address associated|network is unreachable"
@@ -67,6 +73,10 @@ public final class YtDlp {
 
     /** Replacing yt-dlp while it runs would break it. */
     private static final ReadWriteLock IN_USE = new ReentrantReadWriteLock();
+
+    /** Null until this process has written it, so that it is never one of an older version of the app. */
+    private static File pluginWritten;
+    private static volatile Context app;
 
     private YtDlp() {
     }
@@ -84,9 +94,67 @@ public final class YtDlp {
         return new File(root(context), "yt-dlp-new");
     }
 
+    /** Prepared JavaScript players of YouTube, some megabytes each. */
+    private static File cache(Context context) {
+        return new File(context.getCacheDir(), "yt-dlp");
+    }
+
+    /** YouTube has a new player every few days, and yt-dlp doesn't delete the old ones. */
+    private static void trimCache(Context context) {
+        var files = new File(cache(context), "challenge-solver").listFiles();
+        if (files == null) {
+            return;
+        }
+        Arrays.sort(files, Comparator.comparingLong(File::lastModified).reversed());
+        for (int i = MAX_PLAYERS; i < files.length; i++) {
+            files[i].delete();
+        }
+    }
+
+    /** Lets yt-dlp use the WebView. Without it, QuickJS does the work. */
+    private static void addJavaScript(Context context, YoutubeDLRequest request) {
+        var socket = WebViewJs.start(context);
+        if (socket == null) {
+            return;
+        }
+        // yt-dlp wants a directory of plugins, which contain Python packages
+        var plugins = new File(root(context), "plugins");
+        var file = new File(plugins, "zerotor/yt_dlp_plugins/extractor/zerotor.py");
+        try {
+            synchronized (WebViewJs.class) {
+                var dir = file.getParentFile();
+                if (!dir.isDirectory() && !dir.mkdirs()) {
+                    throw new IOException("Can't create " + dir);
+                }
+                if (pluginWritten == null) {
+                    var temp = new File(dir, "zerotor.tmp");
+                    try (var in = context.getResources().openRawResource(R.raw.ytdlp_webview);
+                         var out = new FileOutputStream(temp)) {
+                        var buf = new byte[8192];
+                        for (int n; (n = in.read(buf)) > 0; ) {
+                            out.write(buf, 0, n);
+                        }
+                    }
+                    if (!temp.renameTo(file)) {
+                        throw new IOException("Can't create " + file);
+                    }
+                    pluginWritten = file;
+                }
+            }
+        } catch (IOException e) {
+            Log.w(TAG, "Unable to add the plugin", e);
+            return;
+        }
+        trimCache(context);
+        request.addOption("--plugin-dirs", plugins.getPath());
+        request.addOption("--extractor-args", "youtubejsc-zerotor:socket=" + socket);
+        request.addOption("--cache-dir", cache(context).getPath());
+    }
+
     /** Unpacks the programs on first use, which takes some seconds. Doesn't need the network. */
     public static void prepare(@NonNull Context context) throws IOException {
         context = context.getApplicationContext();
+        app = context;
         try {
             install(context);
             YoutubeDL.getInstance().init(context);
@@ -126,6 +194,7 @@ public final class YtDlp {
             if (!parent.isDirectory() && !parent.mkdirs() || !staged.renameTo(program)) {
                 throw new FetchException(FetchException.Reason.STORAGE, "Can't create " + program);
             }
+            YtDlpPackage.delete(cache(context));
             pref.edit().putString(KEY_VERSION, stagedVersion).remove(KEY_STAGED).apply();
         } finally {
             lock.unlock();
@@ -212,6 +281,7 @@ public final class YtDlp {
                       boolean impatient) throws IOException, InterruptedException {
         var request = new YoutubeDLRequest(Collections.<String>emptyList());
         request.addCommands(args);
+        addJavaScript(app, request);
         var lock = IN_USE.readLock();
         lock.lockInterruptibly();
         var expired = new AtomicBoolean();
@@ -227,7 +297,8 @@ public final class YtDlp {
                     onLine == null ? null : (progress, eta, line) -> {
                         if (!line.startsWith("{")) {
                             last.set(line);
-                            deadline.set(System.nanoTime() + STEP_TIMEOUT);
+                            deadline.set(System.nanoTime()
+                                    + (line.contains("JS challenge") ? SCRIPT_TIMEOUT : STEP_TIMEOUT));
                             onLine.accept(line);
                         }
                         return Unit.INSTANCE;

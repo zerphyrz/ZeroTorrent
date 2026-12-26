@@ -70,6 +70,9 @@ public class DownloaderActivity extends AppCompatActivity {
     private File aniyomiFolder;
     private boolean aniyomiMatches;
     private boolean clipboardRead;
+    private boolean fromBrowser;
+    private String userAgent;
+    private String cookies;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -82,6 +85,25 @@ public class DownloaderActivity extends AppCompatActivity {
 
         var intent = getIntent();
         var link = readLink(intent);
+        fromBrowser = BrowserLink.is(link);
+        if (fromBrowser) {
+            var sent = BrowserLink.parse(link);
+            if (sent == null) {
+                Toast.makeText(this, R.string.http_bad_link, Toast.LENGTH_SHORT).show();
+                finish();
+                return;
+            }
+            link = sent.url;
+            // In the form that other apps use
+            intent = new Intent().putExtra("title", sent.name).putExtra("extra_referer", sent.referer)
+                    .putExtra("extra_useragent", sent.userAgent).putExtra("extra_cookies", sent.cookies);
+            userAgent = sent.userAgent;
+            cookies = sent.cookies;
+            if (sent.video && savedInstanceState == null) {
+                openVideo(link);
+                return;
+            }
+        }
         if (link != null && isTorrent(link)) {
             openTorrent(link);
             return;
@@ -127,7 +149,7 @@ public class DownloaderActivity extends AppCompatActivity {
         if (hasFocus && !clipboardRead && binding != null && !isFinishing()) {
             clipboardRead = true;
             readClipboard();
-            if (aniyomiMatches && prefs.startAniyomiAtOnce() && canWriteAnywhere()) {
+            if (aniyomiMatches && !fromBrowser && prefs.startAniyomiAtOnce() && canWriteAnywhere()) {
                 submit();
             } else {
                 showSheet();
@@ -313,7 +335,9 @@ public class DownloaderActivity extends AppCompatActivity {
     }
 
     private void openVideo(String link) {
-        startActivity(new Intent(this, VideoActivity.class).setData(Uri.parse(link)));
+        startActivity(new Intent(this, VideoActivity.class).setData(Uri.parse(link))
+                .putExtra(VideoActivity.EXTRA_USER_AGENT, userAgent)
+                .putExtra(VideoActivity.EXTRA_COOKIES, cookies));
         finish();
     }
 

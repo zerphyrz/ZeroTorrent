@@ -43,6 +43,9 @@ The browser stores its history, bookmarks, cookies and open tabs on the device. 
 
 The app downloads the ad filters from easylist.to, and new versions of yt-dlp from GitHub. If you choose to cut out sponsor segments, SponsorBlock (sponsor.ajay.app) is asked about the video.
 
+### Browser extension
+The extension sees the addresses of what the pages in your browser load, to recognize downloads and videos. It keeps those of videos until you leave the page. When you download something, it passes the address, the page, the user agent and the cookies for that address to ZeroTor on the same device. It sends nothing to anyone else.
+
 ### Usage Data
 The developer doesn't collect usage data.
 

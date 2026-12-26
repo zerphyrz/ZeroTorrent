@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZeroTor</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<header><img src="icon48.png" alt="" width="32" height="32"><h1>ZeroTor</h1></header>
+<label class="row"><span>Send downloads to ZeroTor</span><input type="checkbox" id="enabled"></label>
+<button class="button main" id="video">Get the video of this page</button>
+<section id="found" hidden>
+    <h2>Playing on this page</h2>
+    <div id="media"></div>
+</section>
+<label class="row small"><span>Installed app</span>
+    <select id="app">
+        <option value="idm.internet.download.manager.adm.lite">ZeroTor for Aniyomi</option>
+        <option value="app.zerotor">ZeroTor</option>
+    </select>
+</label>
+<script src="popup.js"></script>

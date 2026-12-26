@@ -67,6 +67,8 @@ import okhttp3.Request;
 public class VideoActivity extends AppCompatActivity {
     /** The browser that the page was open in. Its cookies are used, too. */
     public static final String EXTRA_USER_AGENT = "user_agent";
+    /** As in the Cookie header, if it was another browser than the one of this app. */
+    public static final String EXTRA_COOKIES = "cookies";
 
     /** Survives a rotation, because finding the video takes a while. */
     public static class Model extends AndroidViewModel {
@@ -184,7 +186,10 @@ public class VideoActivity extends AppCompatActivity {
             return;
         }
         userAgent = getIntent().getStringExtra(EXTRA_USER_AGENT);
-        cookies = CookieManager.getInstance().getCookie(url);
+        cookies = getIntent().getStringExtra(EXTRA_COOKIES);
+        if (cookies == null) {
+            cookies = CookieManager.getInstance().getCookie(url);
+        }
         prefs = new HttpDownloadPrefs(this);
         storagePermission = registerForActivityResult(
                 new ActivityResultContracts.RequestPermission(), granted -> {
