@@ -1,3 +1,9 @@
+### ZeroTor 1.1.1 (2026-12-26)
+
+* Fixed "Looking for videos" never ending when GitHub is slow or blocked: updating yt-dlp no longer holds up anything
+* Comes with yt-dlp 2026.12.12 instead of a version from 2025
+* Shows what yt-dlp is doing, and gives up with a message when it gets no answer
+
 ### ZeroTor 1.1.0 (2026-12-25)
 
 * Videos and audio from the sites that yt-dlp supports, with quality choice, playlists, subtitles and MP3

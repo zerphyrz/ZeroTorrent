@@ -68,9 +68,7 @@ public class DownloaderSettingsFragment extends CustomPreferenceFragment {
         }
         Preference update = findPreference(getString(R.string.pref_key_video_update));
         if (update != null) {
-            var version = YtDlp.version(requireContext());
-            update.setSummary(version == null ? getString(R.string.pref_video_version_included)
-                    : getString(R.string.pref_video_version, version));
+            update.setSummary(getString(R.string.pref_video_version, YtDlp.version(requireContext())));
             update.setOnPreferenceClickListener(p -> {
                 updateYtDlp(p);
                 return true;

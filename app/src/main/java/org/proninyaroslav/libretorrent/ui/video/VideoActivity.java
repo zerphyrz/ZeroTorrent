@@ -72,6 +72,7 @@ public class VideoActivity extends AppCompatActivity {
     public static class Model extends AndroidViewModel {
         final MutableLiveData<VideoInfo> info = new MutableLiveData<>();
         final MutableLiveData<String> error = new MutableLiveData<>();
+        final MutableLiveData<String> status = new MutableLiveData<>();
         final MutableLiveData<Bitmap> thumbnail = new MutableLiveData<>();
         final String id = UUID.randomUUID().toString();
         final File workDir;
@@ -96,7 +97,7 @@ public class VideoActivity extends AppCompatActivity {
             thread = new Thread(() -> {
                 try {
                     page.cookies(cookies);
-                    var text = page.load();
+                    var text = page.load(status::postValue);
                     var result = VideoInfo.parse(text);
                     if (this.page != page) {
                         return;
@@ -217,6 +218,7 @@ public class VideoActivity extends AppCompatActivity {
         binding.download.setOnClickListener(v -> submit());
 
         model.info.observe(this, info -> show());
+        model.status.observe(this, binding.status::setText);
         model.error.observe(this, error -> show());
         model.thumbnail.observe(this, bitmap -> {
             binding.thumbnail.setImageBitmap(bitmap);
@@ -269,6 +271,7 @@ public class VideoActivity extends AppCompatActivity {
         var error = model.error.getValue();
         boolean loading = info == null && error == null;
         binding.loading.setVisibility(loading ? View.VISIBLE : View.GONE);
+        binding.status.setVisibility(loading ? View.VISIBLE : View.GONE);
         binding.error.setVisibility(error != null ? View.VISIBLE : View.GONE);
         binding.retry.setVisibility(error != null ? View.VISIBLE : View.GONE);
         binding.error.setText(TextUtils.isEmpty(error) ? getString(R.string.video_error) : error);

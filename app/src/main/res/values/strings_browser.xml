@@ -2,7 +2,7 @@
 <resources>
     <string name="video_find">Find video or audio on this page</string>
     <string name="video_loading">Looking for videos</string>
-    <string name="video_nothing">No video found</string>
+    <string name="video_nothing">Couldn\'t get the video</string>
     <string name="video_error">yt-dlp couldn\'t read this page</string>
     <string name="video_live">Live</string>
     <string name="video_video">Video</string>
@@ -21,7 +21,8 @@
     <string name="http_error_no_access">ZeroTor needs access to the storage to save videos</string>
     <string name="video_state_preparing">Looking for the video</string>
     <string name="video_state_finishing">Putting the file together</string>
-    <string name="video_update_busy">Wait until all videos are downloaded, then update</string>
+    <string name="video_step_unpacking">Setting up yt-dlp. The first time takes a little longer.</string>
+    <string name="video_step_starting">Starting yt-dlp</string>
     <plurals name="video_download">
         <item quantity="one">Download %1$d video</item>
         <item quantity="other">Download %1$d videos</item>
@@ -38,7 +39,6 @@
     <string name="pref_video_auto_update_summary">Sites change often, and old versions stop working. Updates come from the yt-dlp project on GitHub.</string>
     <string name="pref_video_update">Update yt-dlp now</string>
     <string name="pref_video_version">Installed: %1$s</string>
-    <string name="pref_video_version_included">Installed: the version that came with ZeroTor</string>
     <string name="pref_video_updating">Updating yt-dlp</string>
     <string name="pref_video_updated">yt-dlp was updated</string>
     <string name="pref_video_up_to_date">yt-dlp is up to date</string>

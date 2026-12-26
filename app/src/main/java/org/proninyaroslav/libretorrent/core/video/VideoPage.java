@@ -16,11 +16,15 @@ import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import org.proninyaroslav.libretorrent.R;
+import org.proninyaroslav.libretorrent.core.fetch.FetchException;
+
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 import okhttp3.HttpUrl;
 
@@ -72,13 +76,31 @@ public class VideoPage {
     }
 
     /** @return JSON for {@link VideoInfo#parse} */
-    public String load() throws IOException, InterruptedException {
+    public String load(@NonNull Consumer<String> onStatus) throws IOException, InterruptedException {
+        onStatus.accept(context.getString(R.string.video_step_unpacking));
         YtDlp.prepare(context);
+        String json;
+        try {
+            json = read(onStatus);
+        } catch (FetchException e) {
+            // Most often the site has changed, and there is an update that knows about it
+            onStatus.accept(context.getString(R.string.pref_video_updating));
+            if (cancelled || !YtDlp.updateAfterFailure(context)) {
+                throw e;
+            }
+            json = read(onStatus);
+        }
+        YtDlp.updateInBackground(context);
+        return json;
+    }
+
+    private String read(Consumer<String> onStatus) throws IOException, InterruptedException {
+        onStatus.accept(context.getString(R.string.video_step_starting));
         if (cancelled) {
             throw new InterruptedException();
         }
-        var args = new ArrayList<>(List.of("--dump-single-json", "--flat-playlist", "--no-playlist",
-                "--no-warnings", "--ignore-no-formats-error", "--socket-timeout", "20",
+        var args = new ArrayList<>(List.of("--dump-single-json", "--no-quiet", "--flat-playlist", "--no-playlist",
+                "--no-warnings", "--ignore-no-formats-error", "--socket-timeout", "15",
                 "--playlist-end", Integer.toString(MAX_ENTRIES)));
         var cookies = new File(workDir, VideoTask.COOKIES_FILE);
         if (cookies.isFile()) {
@@ -91,7 +113,7 @@ public class VideoPage {
         }
         args.add("--");
         args.add(url);
-        return YtDlp.run(args, process, null);
+        return YtDlp.jsonOf(YtDlp.run(args, process, onStatus, true));
     }
 
     public void cancel() {

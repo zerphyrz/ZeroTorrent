@@ -24,12 +24,19 @@ import com.yausername.youtubedl_android.YoutubeDLException;
 import com.yausername.youtubedl_android.YoutubeDLRequest;
 
 import org.proninyaroslav.libretorrent.R;
+import org.proninyaroslav.libretorrent.core.download.HttpDownloadPrefs;
+import org.proninyaroslav.libretorrent.core.fetch.FetchConfig;
 import org.proninyaroslav.libretorrent.core.fetch.FetchException;
+import org.proninyaroslav.libretorrent.core.fetch.HttpStack;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Consumer;
@@ -41,7 +48,19 @@ import kotlin.Unit;
 public final class YtDlp {
     private static final String TAG = YtDlp.class.getSimpleName();
     private static final String KEY_CHECKED = "video_ytdlp_checked";
-    private static final long CHECK_INTERVAL = TimeUnit.DAYS.toMillis(4);
+    private static final String KEY_VERSION = "video_ytdlp_version";
+    /** The version that has been downloaded but isn't in use yet. */
+    private static final String KEY_STAGED = "video_ytdlp_staged";
+    /** The version in res/raw/ytdlp. */
+    private static final String BUNDLED = "2026.12.12";
+    private static final long CHECK_INTERVAL = TimeUnit.DAYS.toMillis(2);
+    private static final long RETRY_INTERVAL = TimeUnit.HOURS.toMillis(1);
+    private static final long UPDATE_TIMEOUT = TimeUnit.SECONDS.toMillis(60);
+    /** Python compiles the program when it runs for the first time. */
+    private static final long START_TIMEOUT = TimeUnit.MINUTES.toNanos(6);
+    /** Longer than all attempts of yt-dlp to reach a server. */
+    private static final long STEP_TIMEOUT = TimeUnit.SECONDS.toNanos(90);
+    private static final Object UPDATE = new Object();
     private static final Pattern NETWORK_ERROR = Pattern.compile(
             "(?i)timed out|name resolution|resolve host|no address associated|network is unreachable"
                     + "|connection (?:refused|reset|aborted)|remote end closed|incomplete read");
@@ -52,26 +71,100 @@ public final class YtDlp {
     private YtDlp() {
     }
 
-    /** Unpacks the programs on first use, which takes some seconds, and looks for updates. */
+    private static File root(Context context) {
+        return new File(context.getNoBackupFilesDir(), YoutubeDL.baseName);
+    }
+
+    /** Where the library looks for yt-dlp. Python can also run a directory. */
+    private static File program(Context context) {
+        return new File(new File(root(context), YoutubeDL.ytdlpDirName), YoutubeDL.ytdlpBin);
+    }
+
+    private static File staged(Context context) {
+        return new File(root(context), "yt-dlp-new");
+    }
+
+    /** Unpacks the programs on first use, which takes some seconds. Doesn't need the network. */
     public static void prepare(@NonNull Context context) throws IOException {
+        context = context.getApplicationContext();
         try {
-            YoutubeDL.getInstance().init(context.getApplicationContext());
-            FFmpeg.getInstance().init(context.getApplicationContext());
+            install(context);
+            YoutubeDL.getInstance().init(context);
+            FFmpeg.getInstance().init(context);
         } catch (YoutubeDLException | RuntimeException e) {
+            var cause = e.getCause() == null ? e : e.getCause();
             throw new FetchException(FetchException.Reason.STORAGE,
-                    e.getMessage() == null ? e.toString() : e.getMessage(), 0, e);
+                    cause.getMessage() == null ? cause.toString() : cause.getMessage(), 0, e);
         }
+    }
+
+    /** Puts a new version in place, unless the old one is running. */
+    private static synchronized void install(Context context) throws IOException {
         var pref = PreferenceManager.getDefaultSharedPreferences(context);
-        long now = System.currentTimeMillis();
-        if (pref.getBoolean(context.getString(R.string.pref_key_video_auto_update), true)
-                && Math.abs(now - pref.getLong(KEY_CHECKED, 0)) > CHECK_INTERVAL) {
-            pref.edit().putLong(KEY_CHECKED, now).apply();
+        var program = program(context);
+        var installed = pref.getString(KEY_VERSION, "");
+        boolean usable = program.isDirectory() && YtDlpPackage.isComplete(program) && !installed.isEmpty();
+        var staged = staged(context);
+        var stagedVersion = pref.getString(KEY_STAGED, "");
+        if (stagedVersion.compareTo(BUNDLED) <= 0 || !YtDlpPackage.isComplete(staged)) {
+            stagedVersion = BUNDLED;
+        }
+        if (usable && installed.compareTo(stagedVersion) >= 0) {
+            return;
+        }
+        var lock = IN_USE.writeLock();
+        if (!lock.tryLock()) {
+            // Next time
+            return;
+        }
+        try {
+            if (stagedVersion.equals(BUNDLED)) {
+                YtDlpPackage.unpack(context.getResources().openRawResource(R.raw.ytdlp), staged);
+            }
+            YtDlpPackage.delete(program);
+            var parent = program.getParentFile();
+            if (!parent.isDirectory() && !parent.mkdirs() || !staged.renameTo(program)) {
+                throw new FetchException(FetchException.Reason.STORAGE, "Can't create " + program);
+            }
+            pref.edit().putString(KEY_VERSION, stagedVersion).remove(KEY_STAGED).apply();
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /** Looks for a new version from time to time. Never makes anyone wait. */
+    public static void updateInBackground(@NonNull Context context) {
+        if (!isUpdateDue(context, CHECK_INTERVAL)) {
+            return;
+        }
+        var thread = new Thread(() -> {
             try {
                 update(context);
             } catch (IOException e) {
                 Log.w(TAG, "Unable to update yt-dlp", e);
             }
+        }, "yt-dlp-update");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    /** @return true if there is a new version, which may work where the old one has failed */
+    static boolean updateAfterFailure(@NonNull Context context) {
+        if (!isUpdateDue(context, RETRY_INTERVAL)) {
+            return false;
         }
+        try {
+            return update(context);
+        } catch (IOException e) {
+            Log.w(TAG, "Unable to update yt-dlp", e);
+            return false;
+        }
+    }
+
+    private static boolean isUpdateDue(Context context, long interval) {
+        var pref = PreferenceManager.getDefaultSharedPreferences(context);
+        return pref.getBoolean(context.getString(R.string.pref_key_video_auto_update), true)
+                && Math.abs(System.currentTimeMillis() - pref.getLong(KEY_CHECKED, 0)) > interval;
     }
 
     /**
@@ -80,53 +173,97 @@ public final class YtDlp {
      * @return false if it was up to date
      */
     public static boolean update(@NonNull Context context) throws IOException {
-        var lock = IN_USE.writeLock();
-        if (!lock.tryLock()) {
-            throw new IOException(context.getString(R.string.video_update_busy));
+        context = context.getApplicationContext();
+        var pref = PreferenceManager.getDefaultSharedPreferences(context);
+        synchronized (UPDATE) {
+            var config = new FetchConfig();
+            config.shield = new HttpDownloadPrefs(context).shield();
+            pref.edit().remove(KEY_STAGED).putLong(KEY_CHECKED, System.currentTimeMillis()).commit();
+            var version = YtDlpPackage.download(new HttpStack(config), YtDlpPackage.URL, version(context),
+                    new File(root(context), "yt-dlp-download"), UPDATE_TIMEOUT);
+            if (version == null) {
+                return false;
+            }
+            var staged = staged(context);
+            YtDlpPackage.delete(staged);
+            if (!new File(root(context), "yt-dlp-download").renameTo(staged)) {
+                throw new IOException("Can't create " + staged);
+            }
+            pref.edit().putString(KEY_STAGED, version).commit();
         }
-        try {
-            YoutubeDL.getInstance().init(context.getApplicationContext());
-            return YoutubeDL.getInstance().updateYoutubeDL(
-                    context.getApplicationContext(), YoutubeDL.UpdateChannel._STABLE)
-                    == YoutubeDL.UpdateStatus.DONE;
-        } catch (YoutubeDLException | RuntimeException e) {
-            throw new IOException(e.getCause() == null ? e.getMessage() : e.getCause().getMessage(), e);
-        } finally {
-            lock.unlock();
-        }
+        install(context);
+        return true;
     }
 
-    /**
-     * @param id     for {@link #stop}
-     * @param onLine gets each line of the output while the program runs
-     * @return the whole output
-     */
     @NonNull
     static String run(@NonNull List<String> args, @NonNull String id, @Nullable Consumer<String> onLine)
             throws IOException, InterruptedException {
+        return run(args, id, onLine, false);
+    }
+
+    /**
+     * @param id       for {@link #stop}
+     * @param onLine   gets each line of the output while the program runs
+     * @param impatient give up if there is no output for a while
+     * @return the whole output
+     */
+    @NonNull
+    static String run(@NonNull List<String> args, @NonNull String id, @Nullable Consumer<String> onLine,
+                      boolean impatient) throws IOException, InterruptedException {
         var request = new YoutubeDLRequest(Collections.<String>emptyList());
         request.addCommands(args);
         var lock = IN_USE.readLock();
         lock.lockInterruptibly();
+        var expired = new AtomicBoolean();
+        var last = new AtomicReference<>("");
+        var deadline = new AtomicLong(System.nanoTime() + START_TIMEOUT);
+        var watchdog = !impatient ? null : YtDlpPackage.TIMER.scheduleWithFixedDelay(() -> {
+            if (System.nanoTime() - deadline.get() > 0 && expired.compareAndSet(false, true)) {
+                stop(id);
+            }
+        }, 1, 1, TimeUnit.SECONDS);
         try {
             return YoutubeDL.getInstance().execute(request, id, false,
                     onLine == null ? null : (progress, eta, line) -> {
-                        onLine.accept(line);
+                        if (!line.startsWith("{")) {
+                            last.set(line);
+                            deadline.set(System.nanoTime() + STEP_TIMEOUT);
+                            onLine.accept(line);
+                        }
                         return Unit.INSTANCE;
                     }).getOut();
-        } catch (YoutubeDL.CanceledException e) {
+        } catch (YoutubeDL.CanceledException | YoutubeDLException e) {
+            if (expired.get()) {
+                throw new IOException(last.get().isEmpty() ? "yt-dlp took too long to start."
+                        : "yt-dlp got no answer. Last step: " + last.get(), e);
+            }
+            if (e instanceof YoutubeDLException failure) {
+                throw failure(failure);
+            }
             throw new InterruptedException();
-        } catch (YoutubeDLException e) {
-            throw failure(e);
         } finally {
+            if (watchdog != null) {
+                watchdog.cancel(false);
+            }
             lock.unlock();
         }
     }
 
-    /** @return null if it is the version that came with the app */
-    @Nullable
+    /** Picks the data out of an output that also has messages. */
+    static String jsonOf(String output) throws IOException {
+        var lines = output.split("\n");
+        for (int i = lines.length - 1; i >= 0; i--) {
+            if (lines[i].startsWith("{")) {
+                return lines[i];
+            }
+        }
+        throw new FetchException(FetchException.Reason.EXTRACTOR, "No data");
+    }
+
+    @NonNull
     public static String version(@NonNull Context context) {
-        return YoutubeDL.getInstance().version(context.getApplicationContext());
+        var version = PreferenceManager.getDefaultSharedPreferences(context).getString(KEY_VERSION, "");
+        return version.compareTo(BUNDLED) > 0 ? version : BUNDLED;
     }
 
     static void stop(@NonNull String id) {
